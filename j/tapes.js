@@ -36,7 +36,7 @@ PS.init.tapes = function (sc) {
 /* посмотрел: теперь она иногда включается на обычных страницах */
 if (PS.events) PS.events.push({ id: 'svp-window', d: 0, w: 14, max: 4, kind: 't', on: function () { return !!S.flags.svp; }, run: function (sc) {
   var w = PS.win({ title: 'RealPlayer: без названия', w: 268, btn: null, snd: 0, body: '<canvas width="240" height="180" style="display:block;background:#000;margin:-8px 0 0 -4px"></canvas>' }), D = deck(sc, $('canvas', w), { at: rand(20, 150), vol: .22 }), x = $('.ttl i', w); A.duck(.1, 12000);
-  if (x) x.onclick = function () { if (!w.k) { w.k = 1; w.style.left = rand(20, innerWidth - 300) + 'px'; w.style.top = rand(20, innerHeight - 260) + 'px'; return; } D.stop(); w.remove(); }; sc.to(function () { D.stop(); w.remove(); }, 11000);
+  if (x) x.onclick = function () { if (!w.k) { w.k = 1; w.style.left = rand(20, innerWidth / PS.z - 300) + 'px'; w.style.top = rand(20, innerHeight / PS.z - 260) + 'px'; return; } D.stop(); w.remove(); }; sc.to(function () { D.stop(); w.remove(); }, 11000);
 } });
 /* первая версия этого сайта называлась иначе. иногда он это вспоминает */
 if (PS.events) PS.events.push({ id: 'svp-title', d: 0, w: 9, max: 3, kind: 's', on: function () { return !!S.flags.svp; }, run: function () { document.title = 'STANISLAV VIDEO PLUS (2014)'; var b = $('#banner'); if (b) { b.style.transition = 'filter 2s'; b.style.filter = 'hue-rotate(200deg) saturate(.4)'; } } });

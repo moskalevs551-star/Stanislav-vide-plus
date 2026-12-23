@@ -33,15 +33,11 @@ FX.cursor = function (sc, x, y) { var c = PS.el('img', 'position:fixed;z-index:9
 FX.mouse = { x: innerWidth / 2, y: innerHeight / 2, t: Date.now() };
 addEventListener('mousemove', function (e) { FX.mouse.x = e.clientX; FX.mouse.y = e.clientY; FX.mouse.t = Date.now(); }, { passive: true });
 /* ---------- фигура: длинный силуэт на канвасе, бежит или стоит ---------- */
+var FG = FX.fig = new Image(); FG.src = I('cam/fig.webp');
 FX.figure = function (x, cx, foot, h, ph, o) {
-  o = o || {}; var s = Math.sin(ph), c = Math.cos(ph), K = o.c || '#020304'; x.save(); x.fillStyle = x.strokeStyle = K; x.lineCap = 'round'; x.lineJoin = 'round';
-  function L(p, w) { x.lineWidth = Math.max(1, w); x.beginPath(); x.moveTo(p[0], p[1]); for (var i = 2; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.stroke(); }
-  var hip = foot - h * .5, nk = foot - h * .86;
-  [-1, 1].forEach(function (g) { L([cx + g * h * .03, hip, cx + g * h * (.05 + .12 * s * g), foot - h * .25, cx + g * h * (.03 + .16 * s * g), foot + h * .02 * c * g], h * .042); L([cx + g * h * .09, nk + h * .02, cx + g * h * (.17 + .06 * c), foot - h * .56, cx + g * h * (.13 - .11 * s * g), foot - h * .24], h * .03); });
-  x.beginPath(); x.moveTo(cx - h * .1, nk); x.lineTo(cx + h * .1, nk); x.lineTo(cx + h * .055, hip + h * .03); x.lineTo(cx - h * .055, hip + h * .03); x.fill(); x.fillRect(cx - h * .02, nk - h * .05, h * .04, h * .08);
-  x.beginPath(); x.ellipse(cx, foot - h * .94, h * .06, h * .088, 0, 0, 7); x.fill();
-  if (o.crown !== false) for (var i = 0; i < 5; i++) { x.beginPath(); x.moveTo(cx + (i - 2) * h * .028 - h * .016, foot - h); x.lineTo(cx + (i - 2) * h * .032, foot - h * 1.085); x.lineTo(cx + (i - 2) * h * .028 + h * .016, foot - h); x.fill(); }
-  if (o.eyes) { x.fillStyle = o.eyes; [-1, 1].forEach(function (g) { x.beginPath(); x.ellipse(cx + g * h * .025, foot - h * .955, h * .009, h * .008, 0, 0, 7); x.fill(); }); }
+  o = o || {}; if (!FG.naturalWidth) { FG.addEventListener('load', function () { FX.figure(x, cx, foot, h, ph, o); }, { once: true }); return; }
+  var k = h * 1.06 / 360, s = Math.sin(ph || 0); x.save(); x.translate(cx, foot - Math.abs(s) * h * .02); x.rotate(s * .045); x.imageSmoothingEnabled = true; x.drawImage(FG, -101 * k, -360 * k, 191 * k, 360 * k);
+  if (o.eyes) { x.fillStyle = x.shadowColor = o.eyes; x.shadowBlur = 16 * k; [[88, 51], [112, 51]].forEach(function (e) { x.beginPath(); x.arc((e[0] - 101) * k, (e[1] - 360) * k, Math.max(.7, 2.6 * k), 0, 7); x.fill(); }); }
   x.restore();
 };
 /* ---------- страница показывает свой код ---------- */
@@ -56,7 +52,7 @@ FX.nocss = function (sc, ms, done) { var L = PS.$$('link[rel=stylesheet]'); L.fo
 FX.fall = function (sc, sel, done) {
   var t = FX.texts(4, sel).filter(function (n) { return FX.visible(n.parentNode); }).slice(0, 26), b = [];
   t.forEach(function (n) { var s = PS.el('span'); s.innerHTML = PS.esc(n.nodeValue).split(/( )/).map(function (w) { return w === ' ' ? ' ' : '<i style="display:inline-block;font-style:inherit">' + w + '</i>'; }).join(''); n.replaceWith(s); PS.$$('i', s).forEach(function (i) { b.push(i); }); });
-  b = b.slice(0, 420).map(function (e) { var r = e.getBoundingClientRect(); return { e: e, y: 0, v: 0, r: 0, w: PS.rand(-3, 3), d: PS.rand(0, 2200), f: innerHeight - r.bottom - PS.rand(26, 60) }; }); var t0 = performance.now(), end = false;
+  b = b.slice(0, 420).map(function (e) { var r = e.getBoundingClientRect(); return { e: e, y: 0, v: 0, r: 0, w: PS.rand(-3, 3), d: PS.rand(0, 2200), f: (innerHeight - r.bottom) / PS.z - PS.rand(26, 60) }; }); var t0 = performance.now(), end = false;
   sc.raf(function (n) { var go = 0; b.forEach(function (o) { if (n - t0 < o.d) { go++; return; } if (o.y >= o.f) return; go++; o.v += .55; o.y = Math.min(o.f, o.y + o.v); o.r += o.w; o.e.style.transform = 'translateY(' + o.y + 'px) rotate(' + o.r + 'deg)'; }); if (!go && !end) { end = true; if (done) done(b); return false; } });
 };
 /* текст портится: память */

@@ -56,6 +56,9 @@ button:active,input[type=button]:active,input[type=submit]:active{border-style:i
 .win .ttl i{float:right;font:bold 11px Hlv11,Arial;background:#c0c0c0;color:#000;border:1px outset #fff;width:12px;height:11px;line-height:10px;text-align:center;margin-top:2px;font-style:normal}
 .win .bd{padding:12px 12px 6px}.win .bt{text-align:center;padding:4px 8px 10px}.win .bt button{min-width:74px;margin:0 3px}
 .win.off .ttl{background:#808080}
+/* === ближе === */
+#page,#bar,.win,.icq,.zz{zoom:var(--z,1)}
+body{padding-bottom:calc(30px*var(--z,1));min-height:calc(100vh - 30px*var(--z,1))}
 /* === телефон === */
 .ph{display:none}
 .pad{display:none;justify-content:center;gap:6px;margin:8px 0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}

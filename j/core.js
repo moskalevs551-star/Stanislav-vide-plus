@@ -18,6 +18,23 @@ PS.el = function (tag, css, html) { var e = document.createElement(tag); if (css
 PS.esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 PS.shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
 
+/* ---------- масштаб: сайт рисовали под монитор 800x600, на больших показываем ближе ---------- */
+PS.z = 1;
+PS.fit = function () {
+  var w = innerWidth, h = innerHeight, d = devicePixelRatio || 1, z = 1, best = 9, s;
+  if (w >= 1100) {
+    for (s = 1; s < 10; s++) { var k = 780 * s / d / w; if (k >= .58 && k <= .84 && h / (s / d) > 380 && Math.abs(k - .7) < best) { best = Math.abs(k - .7); z = s / d; } }
+    if (best === 9) z = Math.max(1, Math.min(4, Math.round(w * .7 / 780 * d * 4) / 4 / d));
+  }
+  PS.z = z; document.documentElement.style.setProperty('--z', z);
+};
+PS.fit(); addEventListener('resize', PS.fit);
+/* старые браузеры отдают размеры без учёта zoom, поправляем */
+document.addEventListener('DOMContentLoaded', function () {
+  var t = document.createElement('div'); t.style.cssText = 'position:absolute;visibility:hidden;width:100px;height:1px;zoom:2'; document.body.appendChild(t); var r = t.getBoundingClientRect().width; t.remove(); if (r > 150) return;
+  var g = Element.prototype.getBoundingClientRect; Element.prototype.getBoundingClientRect = function () { var b = g.call(this), z = this.closest('#page,#bar,.win,.icq,.zz') ? PS.z : 1; return z === 1 ? b : new DOMRect(b.left * z, b.top * z, b.width * z, b.height * z); };
+});
+
 /* ---------- память ---------- */
 var S = {};
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
@@ -129,15 +146,15 @@ A.sfx = function (n, o) {
 
 /* ---------- окна Windows ---------- */
 PS.win = function (o) {
-  var w = PS.el('div', 'left:' + (o.x == null ? Math.max(8, (innerWidth - (o.w || 320)) / 2 + PS.ri(-60, 60)) : o.x) + 'px;top:' + (o.y == null ? Math.max(10, innerHeight * .3 + PS.ri(-60, 60)) : o.y) + 'px;' + (o.w ? 'width:' + o.w + 'px;' : ''));
+  var Z = PS.z, vw = innerWidth / Z, vh = innerHeight / Z, wx = o.x == null ? Math.max(8, (vw - (o.w || 320)) / 2 + PS.ri(-60, 60)) : o.x, wy = o.y == null ? Math.max(10, vh * .3 + PS.ri(-60, 60)) : o.y, w = PS.el('div', 'left:' + wx + 'px;top:' + wy + 'px;' + (o.w ? 'width:' + o.w + 'px;' : ''));
   w.className = 'win ' + (o.cls || '');
   w.innerHTML = '<div class="ttl">' + (o.nox ? '' : '<i>x</i>') + (o.title || '') + '</div><div class="bd">' + (o.icon ? '<img src="' + ROOT + 'img/d/ico_' + o.icon + '.gif" width="32" height="32" align="left" style="margin:0 12px 6px 0">' : '') + (o.body || '') + '<div style="clear:both"></div></div>' +
     (o.btn === null ? '' : '<div class="bt">' + (o.btn || ['OK']).map(function (b) { return '<button type="button">' + b + '</button>'; }).join('') + '</div>');
-  var sc = o.sc || PS.sc; sc.node(w); if (w.offsetLeft + w.offsetWidth > innerWidth - 3) w.style.left = Math.max(3, innerWidth - w.offsetWidth - 5) + 'px'; if (w.offsetTop + w.offsetHeight > innerHeight - 34) w.style.top = Math.max(3, innerHeight - w.offsetHeight - 40) + 'px';
+  var sc = o.sc || PS.sc; sc.node(w); var wr = w.getBoundingClientRect(), ww = wr.width / Z, wh = wr.height / Z; if (wx + ww > vw - 3) w.style.left = (wx = Math.max(3, vw - ww - 5)) + 'px'; if (wy + wh > vh - 34) w.style.top = (wy = Math.max(3, vh - wh - 40)) + 'px';
   w.close = function (v) { if (!w.parentNode) return; w.remove(); if (o.on) o.on(v); };
   PS.$$('.bt button', w).forEach(function (b, i) { b.onclick = function () { if (o.press && o.press(i, w, b) === false) return; w.close(i); }; });
   var x = PS.$('.ttl i', w); if (x) x.onclick = function () { w.close(-1); };
-  var t = PS.$('.ttl', w); t.style.touchAction = 'none'; t.onpointerdown = function (e) { if (e.target.tagName === 'I') return; var dx = e.clientX - w.offsetLeft, dy = e.clientY - w.offsetTop; function mv(v) { w.style.left = v.clientX - dx + 'px'; w.style.top = v.clientY - dy + 'px'; } function up() { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); } addEventListener('pointermove', mv); addEventListener('pointerup', up); };
+  var t = PS.$('.ttl', w); t.style.touchAction = 'none'; t.onpointerdown = function (e) { if (e.target.tagName === 'I') return; var dx = e.clientX / Z - (parseFloat(w.style.left) || 0), dy = e.clientY / Z - (parseFloat(w.style.top) || 0); function mv(v) { w.style.left = v.clientX / Z - dx + 'px'; w.style.top = v.clientY / Z - dy + 'px'; } function up() { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); } addEventListener('pointermove', mv); addEventListener('pointerup', up); };
   if (o.snd !== 0) A.sfx(o.snd || 'ding', { vol: .35 });
   return w;
 };
@@ -167,7 +184,7 @@ document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target || a.hasAttribute('download')) return;
   var h = a.getAttribute('href'); if (h === '#') { e.preventDefault(); return; } if (h[0] === '#') return;
   if (a.href.indexOf(ROOT) !== 0 || !/(\.html|\/)([?#].*)?$/.test(a.href)) return;
-  e.preventDefault(); A.sfx('click', { vol: .3 }); if (PS.hook && PS.hook(a) === false) return; PS.go(a.href);
+  e.preventDefault(); A.sfx('click', { vol: A.cur ? .3 : .42 }); if (PS.hook && PS.hook(a) === false) return; PS.go(a.href);
 });
 addEventListener('popstate', function () { PS.go(location.href, false); });
 PS.act = {
@@ -202,14 +219,20 @@ function common() {
 }
 PS.need = function (list) { return Promise.all((list || '').split(/\s+/).filter(Boolean).map(function (f) { var id = 'js-' + f; if (document.getElementById(id)) return document.getElementById(id).ok; var s = document.createElement('script'); s.id = id; s.src = ROOT + 'j/' + f + '.js'; s.ok = new Promise(function (r) { s.onload = s.onerror = r; }); document.head.appendChild(s); return s.ok; })); };
 
+/* чем глубже гость, тем чаще сайт замолкает. на несколько страниц подряд, без причины. слышно только щелчки мыши */
+function hushed(p) {
+  if (S.flags.calm || p.zone > 0 || !p.music || p.name === 'music') return false; if (S.hush > 0) { S.hush--; return true; }
+  if (S.hushgap > 0) { S.hushgap--; return false; } var d = PS.depth(); if (Math.random() >= [0, .1, .3, .5, .7, .8][d]) return false; S.hush = PS.ri(1, 1 + d); S.hushgap = PS.ri(2, 4); return true;
+}
 PS.leave = function () { if (PS.onleave) { try { PS.onleave(); } catch (e) {} PS.onleave = null; } PS.sc.end(); PS.sc = new Scope(); };
 PS.enter = function () {
   var d = document.body.dataset, p = PS.page = { name: d.page || '', zone: +d.zone || 0, music: d.music || '', amb: d.amb || '' };
   S.n++; p.first = !S.pages[p.name]; S.pages[p.name] = (S.pages[p.name] || 0) + 1; S.last = Date.now(); PS.save();
   bar(); common(); PS.status('Готово');
-  if (d.music !== undefined) A.music(p.music); else if (p.zone > 0) A.music(null, { fade: 2.5 });
+  if (hushed(p)) { p.hush = 1; p.music = p.amb = ''; A.music(null, { fade: PS.depth() >= 2 ? .08 : .5 }); }
+  else if (d.music !== undefined) A.music(p.music, p.music ? undefined : { fade: PS.depth() >= 2 ? .08 : .5 }); else if (p.zone > 0) A.music(null, { fade: 2.5 });
   var keep = {}; p.amb.split(/\s+/).filter(Boolean).forEach(function (x) { var y = x.split(':'); keep[y[0]] = 1; A.ambient(y[0], +(y[1] || .3)); });
-  for (var n in A.amb) if (!keep[n]) A.ambient(n, 0, 2.5);
+  for (var n in A.amb) if (!keep[n]) A.ambient(n, 0, p.hush || d.music === '' ? .25 : 2.5);
   var sc = PS.sc;
   PS.need((d.need || '') + (S.flags.svp ? ' tapes' : '')).then(function () { if (sc.dead) return; (d.init || '').split(/\s+/).filter(Boolean).forEach(function (i) { if (PS.init[i]) try { PS.init[i](sc); } catch (e) { console.error(e); } }); if (PS.marks && !S.flesh) PS.marks(sc); if (PS.director) PS.director(sc); });
 };

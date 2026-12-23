@@ -6,7 +6,7 @@
 var PS = window.PS, S = PS.S, A = PS.au, FX = PS.fx, $ = PS.$, $$ = PS.$$, pick = PS.pick, rand = PS.rand, I = FX.img;
 
 /* адрес общей базы. пусто: всё живёт только у гостя в браузере */
-var U = '';
+var U = 'https://roshtapes-default-rtdb.europe-west1.firebasedatabase.app/';
 
 var home = /^(localhost|127\.|\[::1\])/.test(location.hostname) || location.protocol === 'file:', on = !!U;
 try { var dbg = home && localStorage.getItem('roshdb'); if (home) { if (/^http/.test(dbg || '')) U = dbg; on = !!U && !!dbg; } } catch (e) { on = false; }
