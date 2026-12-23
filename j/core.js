@@ -1,0 +1,225 @@
+/* core.js -- static86, 2003
+   ПЕРЕХОДЫ МЕЖДУ СТРАНИЦАМИ, ПЛЕЕР, СЧЁТЧИК. дэнни, если ты это читаешь: НЕ ТРОГАЙ. */
+(function () {
+'use strict';
+var PS = window.PS = { init: {}, rnd: Math.random };
+var ROOT = PS.root = document.currentScript.src.replace(/j\/core\.js.*$/, '');
+var KEY = 'rosh', FILE = location.protocol === 'file:';
+
+/* ---------- мелочи ---------- */
+PS.$ = function (q, r) { return (r || document).querySelector(q); };
+PS.$$ = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
+PS.pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+PS.rand = function (a, b) { return a + Math.random() * (b - a); };
+PS.ri = function (a, b) { return Math.floor(PS.rand(a, b + 1)); };
+PS.pad = function (n, k) { n = String(n); while (n.length < (k || 2)) n = '0' + n; return n; };
+PS.wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+PS.el = function (tag, css, html) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (html != null) e.innerHTML = html; return e; };
+PS.esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+PS.shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+
+/* ---------- память ---------- */
+var S = {};
+try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
+var D0 = { first: Date.now(), last: 0, visits: 0, n: 0, t: 0, cnt: 1567, pages: {}, flags: {}, seen: {}, said: [], nick: '', mute: 0, vol: .7, big: 0 };
+for (var k in D0) if (!(k in S)) S[k] = D0[k];
+PS.S = S;
+PS.save = function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+PS.flag = function (f, v) { if (v === undefined) return S.flags[f]; if (S.flags[f] !== v) { S.flags[f] = v; PS.save(); } return v; };
+PS.wipe = function () { localStorage.removeItem(KEY); sessionStorage.clear(); };
+PS.name = function (d) { return S.nick || d || 'гость'; };
+PS.mins = function () { return S.t / 60; };
+
+/* насколько глубоко зашёл гость: 0 обычный сайт, 5 дальше некуда */
+PS.depth = function () {
+  if (S.flags.calm) return 0;
+  var d = 0, p = Object.keys(S.pages).length, n = S.n, m = PS.mins();
+  if (p >= 6 || n >= 9 || m > 6) d = 1;
+  if (p >= 14 || n >= 22 || (m > 14 && p >= 9)) d = 2;
+  if (p >= 25 || S.flags.priv || S.flags.ring8) d = 3;
+  if (p >= 40 || S.flags.cam47 || S.flags.meat) d = 4;
+  if (S.flags.still) d = 5;
+  return Math.max(d, S.flags.minDepth || 0);
+};
+
+/* ---------- область страницы: всё, что запустили, само остановится при уходе ---------- */
+function Scope() { this.f = []; this.dead = false; }
+Scope.prototype = {
+  to: function (fn, ms) { var s = this, id = setTimeout(function () { if (!s.dead) fn(); }, ms); this.f.push(function () { clearTimeout(id); }); return id; },
+  iv: function (fn, ms) { var id = setInterval(fn, ms); this.f.push(function () { clearInterval(id); }); return id; },
+  on: function (el, ev, fn, o) { if (!el) return; el.addEventListener(ev, fn, o); this.f.push(function () { el.removeEventListener(ev, fn, o); }); },
+  raf: function (fn) { var s = this, on = true; function l(t) { if (!on || s.dead) return; if (fn(t) === false) return; requestAnimationFrame(l); } requestAnimationFrame(l); var stop = function () { on = false; }; this.f.push(stop); return stop; },
+  add: function (fn) { this.f.push(fn); return fn; },
+  node: function (n, p) { (p || document.body).appendChild(n); this.f.push(function () { n.remove(); }); return n; },
+  end: function () { this.dead = true; while (this.f.length) { try { this.f.pop()(); } catch (e) {} } }
+};
+PS.Scope = Scope;
+PS.sc = new Scope();
+
+/* ---------- звук ---------- */
+var A = PS.au = { ctx: null, buf: {}, cur: null, amb: {}, rate: 1 };
+var TRK = PS.tracks = {};
+A.unlock = function () {
+  if (A.ctx) { if (A.ctx.state === 'suspended') A.ctx.resume(); return true; }
+  var C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
+  var c = A.ctx = new C(), l = c.createDynamicsCompressor();
+  l.threshold.value = -9; l.knee.value = 6; l.ratio.value = 14; l.attack.value = .002; l.release.value = .18;
+  A.master = c.createGain(); A.master.gain.value = S.mute ? 0 : S.vol;
+  A.out = c.createGain(); A.out.connect(l); l.connect(A.master); A.master.connect(c.destination);
+  A.mus = c.createGain(); A.mus.connect(A.out); A.amg = c.createGain(); A.amg.connect(A.out); A.fx = c.createGain(); A.fx.connect(A.out);
+  c.resume && c.resume();
+  if (A.want) { var w = A.want; A.want = null; A.music(w.n, w.o); }
+  if (A.wantA) { var x = A.wantA; A.wantA = null; for (var i in x) A.ambient(i, x[i]); }
+  return true;
+};
+function ramp(p, v, t) { var n = A.ctx.currentTime; p.cancelScheduledValues(n); p.setValueAtTime(p.value, n); p.linearRampToValueAtTime(v, n + (t || .05)); }
+A.ramp = ramp;
+var BL = {};
+function blob(src) { if (FILE) return Promise.resolve(src); return BL[src] || (BL[src] = fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return URL.createObjectURL(b); })); }
+function strm(src, loop, dest) {
+  var e = new Audio(); e.loop = loop; e.preload = 'auto'; e.preservesPitch = false; e.mozPreservesPitch = false; e.webkitPreservesPitch = false;
+  var g = A.ctx.createGain(), f = A.ctx.createBiquadFilter(), o = { e: e, g: g, f: f, dead: 0 }; g.gain.value = 0; f.type = 'lowpass'; f.frequency.value = 18000;
+  A.ctx.createMediaElementSource(e).connect(f); f.connect(g); g.connect(dest);
+  blob(src).then(function (u) { if (o.dead) return; e.src = u; e.playbackRate = o.rate || 1; if (o.at) e.currentTime = o.at; e.play().catch(function () {}); }).catch(function () {});
+  o.kill = function () { o.dead = 1; e.pause(); e.removeAttribute('src'); }; return o;
+}
+A.music = function (n, o) {
+  o = o || {};
+  if (!A.ctx) { A.want = n ? { n: n, o: o } : null; A.title(n); return; }
+  if (A.cur && A.cur.n === n && !o.force) { return; }
+  var old = A.cur; A.cur = null;
+  if (old) { ramp(old.g.gain, 0, o.fade || .8); setTimeout(old.kill, (o.fade || .8) * 1000 + 80); }
+  A.title(n);
+  if (!n || S.stop) return;
+  var m = strm(ROOT + 'a/m/' + n + '.mp3', o.loop !== false, A.mus); m.n = n; m.rate = o.rate || 1; m.at = o.at || 0;
+  ramp(m.g.gain, o.vol == null ? .42 : o.vol, o.fade || 1.2); A.cur = m;
+};
+A.title = function (n) { var t = PS.$('#trk'); if (t) t.innerHTML = n ? '&#9835; ' + PS.esc(TRK[n] || n + '.xm') : '&#9835; (тишина)'; };
+/* музыка плывёт, как на жёваной плёнке */
+A.bend = function (r, sec) {
+  var m = A.cur; if (!m) return; var a = m.e.playbackRate, t0 = performance.now(), d = (sec || 1) * 1000;
+  (function s() { if (A.cur !== m) return; var k = Math.min(1, (performance.now() - t0) / d); try { m.e.playbackRate = Math.max(.07, a + (r - a) * k); } catch (e) {} if (k < 1) setTimeout(s, 40); })();
+};
+A.muffle = function (hz, sec) { if (A.cur) A.cur.f.frequency.linearRampToValueAtTime(hz, A.ctx.currentTime + (sec || 1)); };
+A.duck = function (lvl, ms) { if (!A.ctx) return; ramp(A.mus.gain, lvl, .15); setTimeout(function () { if (A.ctx) ramp(A.mus.gain, 1, 2.5); }, ms); };
+A.ambient = function (n, vol, fade) {
+  if (!A.ctx) { (A.wantA = A.wantA || {})[n] = vol; return; }
+  var a = A.amb[n];
+  if (!vol) { if (a) { delete A.amb[n]; ramp(a.g.gain, 0, fade || 2); setTimeout(a.kill, (fade || 2) * 1000 + 100); } return; }
+  if (!a) { a = A.amb[n] = strm(ROOT + 'a/s/' + n + '.mp3', true, A.amg); }
+  ramp(a.g.gain, vol, fade || 3); return a;
+};
+A.quiet = function (fade) { for (var n in A.amb) A.ambient(n, 0, fade || 2); A.wantA = null; };
+A.load = function (n) {
+  if (A.buf[n]) return Promise.resolve(A.buf[n]);
+  return fetch(ROOT + 'a/s/' + n + '.mp3').then(function (r) { return r.arrayBuffer(); }).then(function (b) { return A.ctx.decodeAudioData(b); }).then(function (b) { A.buf[n] = b; return b; });
+};
+A.sfx = function (n, o) {
+  o = o || {}; if (!A.ctx) return { stop: function () {} };
+  var h = { stop: function () { h.dead = 1; if (h.s) { try { ramp(h.g.gain, 0, .12); h.s.stop(A.ctx.currentTime + .15); } catch (e) {} } } };
+  A.load(n).then(function (b) {
+    if (h.dead) return; var c = A.ctx, s = c.createBufferSource(), g = c.createGain(), last = g; s.buffer = b; s.playbackRate.value = o.rate || 1; s.loop = !!o.loop; g.gain.value = o.vol == null ? .6 : o.vol;
+    s.connect(g); if (c.createStereoPanner && o.pan) { var p = c.createStereoPanner(); p.pan.value = o.pan; g.connect(p); last = p; }
+    if (o.low) { var f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.low; last.connect(f); last = f; }
+    last.connect(A.fx); s.start(c.currentTime + (o.delay || 0), o.at || 0); if (o.dur) s.stop(c.currentTime + (o.delay || 0) + o.dur); h.s = s; h.g = g; if (o.end) s.onended = o.end;
+  }).catch(function () {});
+  return h;
+};
+['pointerdown', 'keydown', 'touchend'].forEach(function (e) { document.addEventListener(e, function () { A.unlock(); }, true); });
+
+/* ---------- окна Windows ---------- */
+PS.win = function (o) {
+  var w = PS.el('div', 'left:' + (o.x == null ? Math.max(8, (innerWidth - (o.w || 320)) / 2 + PS.ri(-60, 60)) : o.x) + 'px;top:' + (o.y == null ? Math.max(10, innerHeight * .3 + PS.ri(-60, 60)) : o.y) + 'px;' + (o.w ? 'width:' + o.w + 'px;' : ''));
+  w.className = 'win ' + (o.cls || '');
+  w.innerHTML = '<div class="ttl">' + (o.nox ? '' : '<i>x</i>') + (o.title || '') + '</div><div class="bd">' + (o.icon ? '<img src="' + ROOT + 'img/d/ico_' + o.icon + '.gif" width="32" height="32" align="left" style="margin:0 12px 6px 0">' : '') + (o.body || '') + '<div style="clear:both"></div></div>' +
+    (o.btn === null ? '' : '<div class="bt">' + (o.btn || ['OK']).map(function (b) { return '<button type="button">' + b + '</button>'; }).join('') + '</div>');
+  var sc = o.sc || PS.sc; sc.node(w); if (w.offsetLeft + w.offsetWidth > innerWidth - 3) w.style.left = Math.max(3, innerWidth - w.offsetWidth - 5) + 'px'; if (w.offsetTop + w.offsetHeight > innerHeight - 34) w.style.top = Math.max(3, innerHeight - w.offsetHeight - 40) + 'px';
+  w.close = function (v) { if (!w.parentNode) return; w.remove(); if (o.on) o.on(v); };
+  PS.$$('.bt button', w).forEach(function (b, i) { b.onclick = function () { if (o.press && o.press(i, w, b) === false) return; w.close(i); }; });
+  var x = PS.$('.ttl i', w); if (x) x.onclick = function () { w.close(-1); };
+  var t = PS.$('.ttl', w); t.style.touchAction = 'none'; t.onpointerdown = function (e) { if (e.target.tagName === 'I') return; var dx = e.clientX - w.offsetLeft, dy = e.clientY - w.offsetTop; function mv(v) { w.style.left = v.clientX - dx + 'px'; w.style.top = v.clientY - dy + 'px'; } function up() { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); } addEventListener('pointermove', mv); addEventListener('pointerup', up); };
+  if (o.snd !== 0) A.sfx(o.snd || 'ding', { vol: .35 });
+  return w;
+};
+PS.status = function (t) { var s = PS.$('#st'); if (s) s.textContent = t; };
+
+/* ---------- переходы без перезагрузки, чтобы музыка не обрывалась ---------- */
+var busy = false, hist = [];
+PS.go = function (url, push) {
+  url = new URL(url, location.href).href;
+  if (FILE) { location.href = url; return; }
+  if (busy) return; busy = true; PS.status('Открывается страница ' + url.replace(ROOT, 'http://roshtapes/') + '...'); document.documentElement.style.cursor = 'progress';
+  var u = url.split('#');
+  fetch(u[0], { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : fetch(ROOT + '404.html').then(function (q) { return q.text(); }); }).then(function (h) {
+    var d = new DOMParser().parseFromString(h, 'text/html'), np = d.getElementById('page'); if (!np) throw 0;
+    PS.leave(); if (push !== false) { hist.push(location.href); history.pushState({}, '', url); }
+    PS.$$('link[rel=stylesheet]', d).forEach(function (l) { var f = new URL(l.getAttribute('href'), url).href; if (!PS.$$('link[rel=stylesheet]').some(function (x) { return x.href === f; })) { var n = document.createElement('link'); n.rel = 'stylesheet'; n.href = f; document.head.appendChild(n); } });
+    var b = document.body; b.className = d.body.className; b.removeAttribute('style'); [].slice.call(b.attributes).forEach(function (a) { if (/^data-/.test(a.name)) b.removeAttribute(a.name); }); [].slice.call(d.body.attributes).forEach(function (a) { if (a.name !== 'class') b.setAttribute(a.name, a.value); });
+    document.title = d.title; PS.$('#page').replaceWith(document.adoptNode(np));
+    var t = u[1] && document.getElementById(u[1]); if (t) t.scrollIntoView(); else scrollTo(0, 0);
+    busy = false; document.documentElement.style.cursor = ''; PS.enter();
+  }).catch(function () { busy = false; location.href = url; });
+};
+document.addEventListener('click', function (e) {
+  if (e.defaultPrevented || e.button || e.ctrlKey || e.shiftKey || e.metaKey) return;
+  var mh = innerWidth < 780 && e.target.closest && e.target.closest('.mbox>.h'); if (mh) { mh.parentNode.classList.toggle('open'); A.sfx('click', { vol: .3 }); return; }
+  var act = e.target.closest && e.target.closest('[data-act]'); if (act && PS.act[act.dataset.act]) { if (act.tagName === 'A') e.preventDefault(); PS.act[act.dataset.act](act, e); return; }
+  var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target || a.hasAttribute('download')) return;
+  var h = a.getAttribute('href'); if (h === '#') { e.preventDefault(); return; } if (h[0] === '#') return;
+  if (a.href.indexOf(ROOT) !== 0 || !/(\.html|\/)([?#].*)?$/.test(a.href)) return;
+  e.preventDefault(); A.sfx('click', { vol: .3 }); if (PS.hook && PS.hook(a) === false) return; PS.go(a.href);
+});
+addEventListener('popstate', function () { PS.go(location.href, false); });
+PS.act = {
+  back: function () { history.back(); },
+  ringrnd: function () { var r = ['ring/slayer/', 'ring/ashley/', 'ring/n00b/', 'ring/shadow/', 'ring/jess/', 'ring/marv/']; PS.go(ROOT + PS.pick(r) + 'index.html'); },
+  dot: function () { PS.go(ROOT + '_private/index.html'); }
+};
+
+/* ---------- нижняя рамка ---------- */
+function bar() {
+  if (PS.$('#bar')) return; var b = PS.el('div'); b.id = 'bar';
+  b.innerHTML = '<button type="button" id="b-play" title="играть">&#9658;</button><button type="button" id="b-stop" title="стоп">&#9632;</button><button type="button" id="b-snd">звук</button><span class="f" id="trk">&#9835;</span><span class="f" id="st">Готово</span>';
+  document.body.appendChild(b);
+  PS.$('#b-play').onclick = function () { S.stop = 0; var p = PS.page; A.unlock(); if (A.cur) return; A.music(p.music, { force: 1 }); };
+  PS.$('#b-stop').onclick = function () { S.stop = 1; A.music(null); PS.save(); if (PS.fire) PS.fire('musicstop'); };
+  PS.$('#b-snd').onclick = function () { S.mute = S.mute ? 0 : 1; if (A.ctx) ramp(A.master.gain, S.mute ? 0 : S.vol, .1); this.style.textDecoration = S.mute ? 'line-through' : ''; PS.save(); };
+  if (S.mute) PS.$('#b-snd').style.textDecoration = 'line-through';
+}
+
+/* ---------- общие штуки на страницах ---------- */
+PS.digits = function (n, el) { if (el) el.innerHTML = PS.pad(n, 6).split('').map(function (c) { return '<img src="' + ROOT + 'img/n/' + (/\d/.test(c) ? c : 'x') + '.gif" width="15" height="20" alt="' + c + '">'; }).join(''); };
+PS.ohio = function () { return new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })); };
+PS.hl2 = function () { var d = Date.now() - Date.UTC(2003, 8, 30, 4), s = Math.floor(d / 1000); return '-' + Math.floor(s / 86400) + ' дн. ' + PS.pad(Math.floor(s / 3600) % 24) + ':' + PS.pad(Math.floor(s / 60) % 60) + ':' + PS.pad(s % 60); };
+PS.today = function (d) { d = d || new Date(); return d.getDate() + ' ' + ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'][d.getMonth()] + ' ' + d.getFullYear(); };
+PS.load56 = function (img, ms, steps) { return img.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: ms, easing: 'steps(' + (steps || 14) + ')', fill: 'backwards' }); };
+function common() {
+  var sc = PS.sc; PS.digits(S.cnt, PS.$('#counter'));
+  var o = PS.$('#ohio'); if (o) { var tk = function () { var d = PS.ohio(); o.textContent = PS.pad(d.getHours()) + ':' + PS.pad(d.getMinutes()) + ':' + PS.pad(d.getSeconds()); }; tk(); sc.iv(tk, 1000); }
+  var h = PS.$('#hl2'); if (h) { var hk = function () { h.textContent = PS.hl2(); }; hk(); sc.iv(hk, 1000); }
+  var p = PS.$('#poll'); if (p) { PS.$('button', p).onclick = function () { var v = PS.$('input:checked', p); if (!v) { PS.win({ title: 'Опрос', body: 'Сначала выберите вариант.', icon: 'info' }); return; } PS.flag('poll', v.value); PS.go(ROOT + 'poll.html'); }; }
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) PS.$$('#page img').forEach(function (i) { if (i.id !== 'banner' && i.height > 58 && i.width > 58) PS.load56(i, PS.rand(120, S.n < 4 ? 1100 : 480), 10); });
+}
+PS.need = function (list) { return Promise.all((list || '').split(/\s+/).filter(Boolean).map(function (f) { var id = 'js-' + f; if (document.getElementById(id)) return document.getElementById(id).ok; var s = document.createElement('script'); s.id = id; s.src = ROOT + 'j/' + f + '.js'; s.ok = new Promise(function (r) { s.onload = s.onerror = r; }); document.head.appendChild(s); return s.ok; })); };
+
+PS.leave = function () { if (PS.onleave) { try { PS.onleave(); } catch (e) {} PS.onleave = null; } PS.sc.end(); PS.sc = new Scope(); };
+PS.enter = function () {
+  var d = document.body.dataset, p = PS.page = { name: d.page || '', zone: +d.zone || 0, music: d.music || '', amb: d.amb || '' };
+  S.n++; p.first = !S.pages[p.name]; S.pages[p.name] = (S.pages[p.name] || 0) + 1; S.last = Date.now(); PS.save();
+  bar(); common(); PS.status('Готово');
+  if (d.music !== undefined) A.music(p.music); else if (p.zone > 0) A.music(null, { fade: 2.5 });
+  var keep = {}; p.amb.split(/\s+/).filter(Boolean).forEach(function (x) { var y = x.split(':'); keep[y[0]] = 1; A.ambient(y[0], +(y[1] || .3)); });
+  for (var n in A.amb) if (!keep[n]) A.ambient(n, 0, 2.5);
+  var sc = PS.sc;
+  PS.need((d.need || '') + (S.flags.svp ? ' tapes' : '')).then(function () { if (sc.dead) return; (d.init || '').split(/\s+/).filter(Boolean).forEach(function (i) { if (PS.init[i]) try { PS.init[i](sc); } catch (e) { console.error(e); } }); if (PS.marks && !S.flesh) PS.marks(sc); if (PS.director) PS.director(sc); });
+};
+PS.init.splash = function (sc) { sc.on(PS.$('#enter'), 'click', function () { A.unlock(); A.sfx('modem', { vol: .22, dur: 2.6 }); }); };
+
+/* ---------- запуск ---------- */
+document.addEventListener('DOMContentLoaded', function () {
+  var ses = 0; try { ses = sessionStorage.getItem('ps'); sessionStorage.setItem('ps', '1'); } catch (e) {}
+  if (!ses || Date.now() - S.last > 18e5) { S.visits++; PS.gap = S.last ? Date.now() - S.last : 0; PS.fresh = true; S.cnt += 1 + (PS.gap > 36e5 ? 1 + Math.min(9, Math.floor(PS.gap / 864e5)) : 0); PS.back = PS.gap > 36e5; }
+  setInterval(function () { if (!document.hidden) { S.t++; if (S.t % 5 === 0) { S.last = Date.now(); PS.save(); } } }, 1000);
+  PS.enter();
+});
+})();

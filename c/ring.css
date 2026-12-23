@@ -1,0 +1,22 @@
+/* стили соседей по кольцу */
+.rw{width:700px;margin:12px auto;padding:10px 14px}
+.rw h1{font:bold 32px Tms32,serif;margin:4px 0 10px}
+.r-slayer{background:#1a1c12 url("../img/t/camo.gif");color:#cfc;font:13px Cour13,monospace;line-height:16px}
+.r-slayer .rw{background:#0a0a06;border:4px ridge #554}.r-slayer h1{color:#f22;font:bold 24px Hlv24}.r-slayer a{color:#fc0}.r-slayer .mn{border-right:2px dotted #554}
+.r-ashley{background:#fcd url("../img/t/hearts.gif");color:#a0106a;cursor:crosshair}
+.r-ashley .rw{background:#fff0f8;border:5px dotted #f6b}.r-ashley h1{color:#f3a;font:bold 24px Comic24}.r-ashley a{color:#90f}.r-ashley .note{background:#ffd url("../img/t/notepad.gif");border:2px solid #fbd;padding:12px 18px;line-height:16px;color:#437}
+.r-noob{background:#000;color:#0f0;font:13px Cour13,monospace;line-height:16px}.r-noob .rw{border:1px solid #060}.r-noob a{color:#6f6}
+.r-shadow{background:#000 url("../img/t/blackstone.gif");color:#cdc;font:16px Tms16,serif;line-height:19px}.r-shadow .rw{background:#050805;border:2px solid #243}.r-shadow h1{color:#9f9}.r-shadow a{color:#6c6}.r-shadow .q{border-left:3px solid #243;padding:4px 10px;margin:8px 0;background:#081008}
+.r-jess{background:#0c0a10;color:#99a;font:13px Hlv13,Arial;line-height:18px}.r-jess h1{color:#668;font:bold 24px Tms24}.r-jess .po{margin:26px 0 26px 180px;color:#aab}.r-jess a{color:#a46}
+.r-marv{background:#e8dcc0;color:#310;font:16px Tms16,serif;line-height:19px}.r-marv .rw{background:#fff8e8;border:3px double #864}.r-marv h1{color:#730;font:bold 24px Tms24}.r-marv a{color:#00c}
+.r-lib{background:#dde4ee;color:#000;font:16px Tms16,serif;line-height:19px}.r-lib .rw{background:#fff;border:1px solid #446}.r-lib a{color:#00c}.r-lib .paper{background:#f2ecd8;border:1px solid #bba;padding:14px 60px;color:#221}.r-lib .hh{font:bold 32px Tms32;line-height:36px}.r-lib h2{font:bold 24px Tms24}.r-lib .big{color:#024}
+.r-school{background:#04301c;color:#efe;font:13px Hlv13,Arial;line-height:17px}.r-school .rw{background:#064428;border:3px outset #286}
+.r-8{background:#001;color:#fff;font:bold 16px Hlv16,Arial;line-height:22px}.e8{border:6px ridge #24c;background:#013}.e8 h1{color:#48f}.e8 .q{border:2px inset #24c;padding:6px;text-align:left}
+.ring{margin-top:14px;color:#ccc}.ring a{color:#ff0!important}
+/* === телефон === */
+@media (max-width:779px){
+.rw{width:auto;margin:4px;padding:8px}
+.rw table{max-width:100%}
+.r-lib .paper{padding:12px 14px}.r-jess .po{margin:22px 0 22px 26px}
+.r-ashley .note{padding:10px 12px}
+}

@@ -1,0 +1,19 @@
+/* коробка, картонная */
+#tbox{background:#5a4024;border:12px outset #7a5a36;padding:14px 18px;text-align:left}
+.vhs{height:38px;background:#141414;border:2px outset #333;margin:4px 0;position:relative;cursor:pointer}
+.vhs:hover{left:14px}
+.vhs .lab{position:absolute;left:74px;top:6px;width:330px;height:24px;background:#e8e0c8;color:#1a2a6a;font:15px Comic15,cursive;line-height:23px;padding-left:8px;overflow:hidden}
+.vhs .vn{position:absolute;left:432px;top:11px;font:11px Hlv11,Arial;color:#777}
+.vhs:before{content:"";position:absolute;left:14px;top:8px;width:44px;height:20px;border:1px solid #2c2c2c;background:#0a0a0a}
+.vx .lab{background:#cfc6a8}
+.vtv{width:640px;height:480px;margin:0 auto;border:16px inset #222;background:#000;overflow:hidden}
+.vtv canvas{width:640px;height:480px;image-rendering:auto;display:block}
+.vpan{width:660px;margin:8px auto;background:#1c1c1c;border:3px outset #444;padding:6px;text-align:left;color:#aaa}
+#vcnt{font:bold 16px Cour16,monospace;background:#001800;color:#3f6;padding:2px 8px;border:1px inset #444}
+/* === телефон === */
+@media (max-width:779px){
+#tbox{border-width:7px;padding:6px}
+.vhs{height:58px}.vhs .lab{left:52px;right:6px;width:auto;top:5px}.vhs .vn{left:54px;top:34px;right:4px}.vhs:before{left:6px;top:12px;width:36px}
+.vtv{width:100%;height:auto;aspect-ratio:4/3;box-sizing:border-box;border-width:8px}.vtv canvas{width:100%;height:100%}
+.vpan{width:auto}.vpan button{height:34px}
+}

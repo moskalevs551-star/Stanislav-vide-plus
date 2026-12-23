@@ -1,0 +1,9 @@
+# static86: сюда поисковикам нельзя. и дэнни нельзя
+User-agent: *
+Disallow: /_private/
+Disallow: /_logs/
+Disallow: /old/1999/
+Disallow: /numbers.html
+Disallow: /dave/
+# вот это не я добавил:
+Disallow: /ring/8/
