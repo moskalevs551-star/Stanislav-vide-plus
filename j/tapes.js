@@ -86,19 +86,19 @@ PS.init.tape = function (sc) {
   function go(m) {
     if (evil) return; var w = st.m; hush(); st.m = m; tube.cue = 0;
     if (m === 'play') { tube.mode = 'play'; tube.roll = w === 'stop' || w === 'load' ? 9 : 0; say('PLAY  \u25BA', 3200); }
-    if (m === 'ff' || m === 'rew') { tube.mode = 'play'; tube.cue = m === 'ff' ? 1 : -1; st.rate = 20; say(m === 'ff' ? 'FF  \u25BA\u25BA' : 'REW  \u25C4\u25C4', 0); A.sfx('vhs_rewind_start', { vol: .14, dur: 1.6 }); }
-    if (m === 'stop') { A.sfx('vhs_stop', { vol: .4 }); tube.mode = 'blue'; say('STOP  \u25A0', 2600); st.to = null; run = 0; }
+    if (m === 'ff' || m === 'rew') { tube.mode = 'play'; tube.cue = m === 'ff' ? 1 : -1; st.rate = 20; say(m === 'ff' ? 'FF  \u25BA\u25BA' : 'REW  \u25C4\u25C4', 0); A.sfx('tape_btn', { vol: .24 }); }
+    if (m === 'stop') { A.sfx('tape_btn', { vol: .3 }); tube.mode = 'blue'; say('STOP  \u25A0', 2600); st.to = null; run = 0; }
   }
   function seek(s) { if (st.m === 'load' || !on) return; st.to = s; if (Math.abs(st.pos - s) < 2) { st.pos = s; go('play'); return; } go(s > st.pos ? 'ff' : 'rew'); st.rate = Math.max(30, Math.abs(st.pos - s) / 1.7); st.fix = 1; }
-  function out() { st.m = 'load'; hush(); tube.mode = 'blue'; say('EJECT', 0); A.sfx('vhs_eject', { vol: .45 }); sc.to(function () { PS.go(PS.lr + 'tapes/index.html#t' + n); }, 1700); }
+  function out() { st.m = 'load'; hush(); tube.mode = 'blue'; say('EJECT', 0); A.sfx('tape_btn', { vol: .3 }); sc.to(function () { PS.go(PS.lr + 'tapes/index.html#t' + n); }, 1700); }
   function key(k) {
     if (k !== 'trk') A.sfx('click', { vol: .3 }); if (evil) return;
     if (k === 'pow') { on = !on; if (!on) { if (st.m !== 'load') { hush(); st.m = 'stop'; } tube.mode = 'off'; A.sfx('crtoff', { vol: .3 }); } else { tube.mode = 'blue'; A.sfx('crton', { vol: .25 }); say('STOP  \u25A0', 2600); } return; }
     if (!on || st.m === 'load') return; st.fix = 0; st.to = null;
     if (k === 'stop') { if (st.m === 'stop') out(); else go('stop'); }
     if (k === 'play' && st.m !== 'play') { if (st.pos >= dur + tail) { go('rew'); return; } go('play'); }
-    if (k === 'ff' && st.m !== 'ff') { if (st.pos < dur - 6) go('ff'); else A.sfx('vhs_rewind_stop', { vol: .25, dur: .6 }); }
-    if (k === 'rew' && st.m !== 'rew') { if (st.pos > 0) go('rew'); else A.sfx('vhs_rewind_stop', { vol: .25, dur: .6 }); }
+    if (k === 'ff' && st.m !== 'ff') { if (st.pos < dur - 6) go('ff'); else A.sfx('tape_btn', { vol: .24 }); }
+    if (k === 'rew' && st.m !== 'rew') { if (st.pos > 0) go('rew'); else A.sfx('tape_btn', { vol: .24 }); }
   }
   function trk(d) { if (!on || evil) return; A.sfx('click', { vol: .22 }); st.trk = Math.max(-9, Math.min(9, st.trk + d)); tube.bar = st.trk; clearTimeout(barT); barT = sc.to(function () { tube.bar = null; }, 2400); }
   $$('[data-k]').forEach(function (b) { sc.on(b, 'click', function (e) { e.preventDefault(); e.stopPropagation(); var k = b.dataset.k; if (k === 't-') trk(-1); else if (k === 't+') trk(1); else key(k); }); });
@@ -108,12 +108,12 @@ PS.init.tape = function (sc) {
   sc.iv(function () {
     var now = performance.now(), d = Math.min(1, (now - prev) / 1000), a = st.pos; prev = now; if (evil) return;
     if (st.m === 'play') st.pos += d;
-    else if (st.m === 'ff' || st.m === 'rew') { if (!st.fix) st.rate = Math.min(210, st.rate * (1 + d * 1.1)); st.pos += d * st.rate * (st.m === 'ff' ? 1 : -1); if (st.to != null && (st.m === 'ff' ? st.pos >= st.to : st.pos <= st.to)) { st.pos = st.to; st.to = null; st.fix = 0; go('play'); } else if (st.m === 'ff' && st.pos >= dur - 6) { st.pos = dur - 6; go('stop'); } else if (st.m === 'rew' && st.pos <= 0) { if (n === 5 && !S.flags.tp5 && !S.flags.calm) { below(); return; } st.pos = 0; A.sfx('vhs_rewind_stop', { vol: .35 }); go('stop'); } }
+    else if (st.m === 'ff' || st.m === 'rew') { if (!st.fix) st.rate = Math.min(210, st.rate * (1 + d * 1.1)); st.pos += d * st.rate * (st.m === 'ff' ? 1 : -1); if (st.to != null && (st.m === 'ff' ? st.pos >= st.to : st.pos <= st.to)) { st.pos = st.to; st.to = null; st.fix = 0; go('play'); } else if (st.m === 'ff' && st.pos >= dur - 6) { st.pos = dur - 6; go('stop'); } else if (st.m === 'rew' && st.pos <= 0) { if (n === 5 && !S.flags.tp5 && !S.flags.calm) { below(); return; } st.pos = 0; A.sfx('tape_btn', { vol: .24 }); go('stop'); } }
     if (st.m === 'play') {
       L.forEach(function (l) { if (l.t > a && l.t <= st.pos) l.f.forEach(function (f) { if (l.t < dur || n === 412) A.sfx(f[0], { vol: +f[1] || .3, dur: +f[2] || 7, low: /^c_|^radio/.test(f[0]) ? 1500 : 5200 }); }); });
       if (a < dur && st.pos >= dur) { if (!tail) A.sfx('static', { vol: .05, dur: .5 }); }
       if (tail && a < dur + 40 && st.pos >= dur + 40) { if (t.zs) { var z = t.zs.split(' '); A.sfx(z[0], { vol: +z[1], dur: +z[2] || 11, low: 2600 }); } A.ambient('wind_under_door', .06, .4); tail_(); }
-      if (st.pos >= dur + (tail || 9)) { st.pos = dur + tail; A.ambient('wind_under_door', 0, .2); if (n === 412) { hush(); st.m = 'load'; tube.mode = 'blue'; tube.osd = ''; A.sfx('vhs_eject', { vol: .45 }); clk('     ', '', 0); return; } go('stop'); sc.to(function () { if (st.m === 'stop') go('rew'); }, 2600); }
+      if (st.pos >= dur + (tail || 9)) { st.pos = dur + tail; A.ambient('wind_under_door', 0, .2); if (n === 412) { hush(); st.m = 'load'; tube.mode = 'blue'; tube.osd = ''; A.sfx('tape_btn', { vol: .3 }); clk('     ', '', 0); return; } go('stop'); sc.to(function () { if (st.m === 'stop') go('rew'); }, 2600); }
     }
     if (st.m === 'play' || tube.cue) { var p = st.pos, k = at_(p); tube.lum = 1; if (p >= dur) { k = 'black'; tube.sn = .05; if (tail && p >= dur + 40) { k = 'door'; tube.lum = .16; tube.sn = .2; } } else tube.sn = k === 'black' ? .06 : .1; tube.pic = k; }
     if (n === 187) { var dk = st.m === 'play' && st.pos >= 2470 && st.pos < 2510 ? 1 : 0; if (dk !== off40) { off40 = dk; pap.style.visibility = $('#tpnav').style.visibility = dk ? 'hidden' : ''; } }
@@ -132,7 +132,7 @@ PS.init.tape = function (sc) {
     }
   }
   /* it goes in by itself. the tab is broken off, so it plays by itself */
-  tube.mode = 'blue'; A.sfx('vhs_insert', { vol: .4 }); clk(hms(st.pos), '', 0); sc.to(function () { A.sfx('vhs_load', { vol: .35 }); }, 900); sc.to(function () { if (on && st.m === 'load') { go('play'); st.trk = 0; } }, 2700);
+  tube.mode = 'blue'; A.sfx('tape_in', { vol: .3 }); clk(hms(st.pos), '', 0); sc.to(function () { if (on && st.m === 'load') { go('play'); st.trk = 0; } }, 2700);
   sc.on(document, 'keydown', function (e) { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === ' ') { e.preventDefault(); key(st.m === 'play' ? 'stop' : 'play'); } });
 };
 
@@ -147,14 +147,14 @@ function visit(sc) {
   var box = $('#vx'); function add(t, s) { if (s === lastL) return; lastL = s; cnt++; box.insertAdjacentHTML('beforeend', '<div class="tl"><span class="tc">' + hms(t) + '</span><span class="tb">' + PS.esc(s) + '</span></div>'); while (box.children.length > 60) box.removeChild(box.children[13]); }
   h.forEach(function (l) { add(l[0], l[1]); });
   var V = '[' + T('V', 'П') + '] ', now = function () { return S.t; };
-  tube.pic = 'chair'; tube.mode = 'blue'; pic('chair'); A.sfx('vhs_insert', { vol: .4 }); sc.to(function () { tube.mode = 'play'; tube.osd = ''; tube.roll = 9; add(now(), V + T('puts this one on', 'ставит эту')); }, 2600);
+  tube.pic = 'chair'; tube.mode = 'blue'; pic('chair'); A.sfx('tape_in', { vol: .3 }); sc.to(function () { tube.mode = 'play'; tube.osd = ''; tube.roll = 9; add(now(), V + T('puts this one on', 'ставит эту')); }, 2600);
   sc.to(function () { add(now(), T('the chair is turned around. it faces the camera now', 'стул развёрнут. теперь он лицом к камере')); }, 9000);
   sc.to(function () { add(now(), T('[D], off: is it on', '[Д], не в кадре: он включён')); }, 41000); sc.to(function () { add(now(), T('[male, polite], off: It is.  Let them read', '[мужской, вежливый], не в кадре: Включён.  Не мешайте читать')); }, 44000);
   function act(s) { var q = Date.now() - busy; busy = Date.now(); if (quiet) { quiet = 0; add(now(), T('chair', 'стул')); A.sfx('chair_creak_vintage', { vol: .16, dur: 2.2, low: 2400 }); } else if (s && q > 3500) add(now(), s); }
   sc.on(window, 'pointermove', function () { act(); }); sc.on(window, 'scroll', function () { act(V + T('leans in', 'наклоняется ближе')); }); sc.on(window, 'keydown', function () { act(V + T('touches the keys', 'трогает клавиши')); });
   sc.on(document, 'visibilitychange', function () { if (document.hidden) add(now(), V + T('gets up', 'встаёт')); else { quiet = 0; busy = Date.now(); add(now(), V + T('sits back down', 'садится обратно')); } });
   sc.iv(function () { $('#vlen').textContent = hms(now()); clk(hms(now()), '', 1); var q = Math.floor((Date.now() - busy) / 1000); if (!document.hidden && q === 14) { quiet = 1; add(now(), V + T('is quiet', 'молчит')); } if (!document.hidden && q === 75) add(now(), V + T('is quiet, 1 min', 'молчит, 1 мин')); }, 1000); clk(hms(now()), '', 1);
-  $$('[data-k]').forEach(function (b) { sc.on(b, 'click', function (e) { e.preventDefault(); A.sfx('click', { vol: .3 }); var k = b.dataset.k; if (k === 'stop') { if (on) { on = 0; tube.mode = 'blue'; tube.osd = 'STOP  \u25A0'; add(now(), V + T('presses stop', 'нажимает стоп')); } else { A.sfx('vhs_eject', { vol: .45 }); sc.to(function () { PS.go(PS.lr + 'tapes/index.html'); }, 1500); } } if (k === 'play' && !on) { on = 1; tube.mode = 'play'; tube.osd = ''; } if (k === 'rew') add(now(), V + T('tries to go back', 'пробует вернуться')); if (k === 'ff') add(now(), V + T('tries to see how it ends', 'пробует посмотреть, чем кончится')); }); });
+  $$('[data-k]').forEach(function (b) { sc.on(b, 'click', function (e) { e.preventDefault(); A.sfx('click', { vol: .3 }); var k = b.dataset.k; if (k === 'stop') { if (on) { on = 0; tube.mode = 'blue'; tube.osd = 'STOP  \u25A0'; add(now(), V + T('presses stop', 'нажимает стоп')); } else { A.sfx('tape_btn', { vol: .3 }); sc.to(function () { PS.go(PS.lr + 'tapes/index.html'); }, 1500); } } if (k === 'play' && !on) { on = 1; tube.mode = 'play'; tube.osd = ''; } if (k === 'rew') add(now(), V + T('tries to go back', 'пробует вернуться')); if (k === 'ff') add(now(), V + T('tries to see how it ends', 'пробует посмотреть, чем кончится')); }); });
 }
 
 /* ---------- the shelf ---------- */
@@ -168,8 +168,8 @@ PS.init.tp_shelf = function (sc) {
   if (M.o.length > 4) { var v = PS.el('a'); v.href = PS.lr + 'tape.html?n=visit'; v.className = 'shv'; v.style.left = 23 * 30 + 'px'; v.innerHTML = '<img src="' + IMG + PS.lang + '/visit.jpg" width="30" height="152" alt="" class="noslow">'; $$('.shr')[15].appendChild(v); }
   c = $('#shc'); c.textContent = T('opened: ' + M.o.length + ' of 412', 'открыто: ' + M.o.length + ' из 412');
   var tag = null; sc.on(w, 'click', function (e) {
-    var a = e.target.closest('a[data-n]'); if (!a) return; var n = +a.dataset.n; if (X[n]) { A.sfx('vhs_case_out', { vol: .45 }); return; } e.preventDefault(); e.stopPropagation();
-    var L = ST[n < 116 ? 0 : n < 205 ? 1 : n < 279 ? 2 : 3]; if (tag) tag.remove(); tag = PS.el('div', '', PS.esc(L[(n * 7 + Math.floor(n / 26) * 3) % L.length])); tag.className = 'sht'; a.parentNode.appendChild(tag); var x = Math.max(2, Math.min(778 - tag.offsetWidth, a.offsetLeft - 8)); tag.style.left = x + 'px'; a.classList.remove('no'); void a.offsetWidth; a.classList.add('no'); A.sfx('vhs_case_in', { vol: .25, rate: 1.5, dur: .3 }); var me = tag; sc.to(function () { me.remove(); }, 2600);
+    var a = e.target.closest('a[data-n]'); if (!a) return; var n = +a.dataset.n; if (X[n]) { A.sfx('click', { vol: .25 }); return; } e.preventDefault(); e.stopPropagation();
+    var L = ST[n < 116 ? 0 : n < 205 ? 1 : n < 279 ? 2 : 3]; if (tag) tag.remove(); tag = PS.el('div', '', PS.esc(L[(n * 7 + Math.floor(n / 26) * 3) % L.length])); tag.className = 'sht'; a.parentNode.appendChild(tag); var x = Math.max(2, Math.min(778 - tag.offsetWidth, a.offsetLeft - 8)); tag.style.left = x + 'px'; a.classList.remove('no'); void a.offsetWidth; a.classList.add('no'); A.sfx('click', { vol: .25 }); var me = tag; sc.to(function () { me.remove(); }, 2600);
   });
   if (/^#t\d+$/.test(location.hash)) { var g = $(location.hash); if (g) g.scrollIntoView({ block: 'center' }); }
 };
@@ -196,9 +196,9 @@ PS.init.tapes = function (sc) {
   tube.mode = 'blue'; clk('12:00', '', 0); function fit() { set.style.zoom = innerWidth < 780 ? Math.min(1, (document.documentElement.clientWidth - 10) / 436) : 1; } fit(); sc.on(window, 'resize', fit);
   function clr() { tm.forEach(clearTimeout); tm = []; }
   function stopv() { if (V) { V.pause(); V.removeAttribute('src'); V.load(); V = null; tube.vid = null; tube.crop = 1; } }
-  function eject() { clr(); stopv(); if (!cur) return; cur = 0; m = ''; tube.mode = 'blue'; tube.osd = ''; cap.innerHTML = '&nbsp;'; clk('12:00', '', 0); A.sfx('vhs_eject', { vol: .4 }); $$('.vhs.on').forEach(function (e) { e.classList.remove('on'); }); nt.textContent = idle0; }
+  function eject() { clr(); stopv(); if (!cur) return; cur = 0; m = ''; tube.mode = 'blue'; tube.osd = ''; cap.innerHTML = '&nbsp;'; clk('12:00', '', 0); A.sfx('tape_btn', { vol: .3 }); $$('.vhs.on').forEach(function (e) { e.classList.remove('on'); }); nt.textContent = idle0; }
   $$('.vhs').forEach(function (t) { sc.on(t, 'click', function () {
-    var i = +t.dataset.i; if (cur === i) return; if (cur) { clr(); stopv(); } $$('.vhs.on').forEach(function (e) { e.classList.remove('on'); }); t.classList.add('on'); cur = i; pos = 0; m = 'load'; strange = 0; cap.innerHTML = '&nbsp;'; tube.mode = 'blue'; tube.osd = ''; A.music(null); A.sfx('vhs_insert', { vol: .4 }); set.scrollIntoView({ block: 'nearest' }); tm.push(sc.to(play, 2500));
+    var i = +t.dataset.i; if (cur === i) return; if (cur) { clr(); stopv(); } $$('.vhs.on').forEach(function (e) { e.classList.remove('on'); }); t.classList.add('on'); cur = i; pos = 0; m = 'load'; strange = 0; cap.innerHTML = '&nbsp;'; tube.mode = 'blue'; tube.osd = ''; A.music(null); A.sfx('tape_in', { vol: .3 }); set.scrollIntoView({ block: 'nearest' }); tm.push(sc.to(play, 2500));
   }); });
   function play() {
     var b = BX[cur]; m = 'play'; tube.mode = 'play'; tube.roll = 9; tube.osd = 'PLAY  \u25BA'; tm.push(sc.to(function () { tube.osd = ''; }, 2600));   clr2();
@@ -219,9 +219,9 @@ PS.init.tapes = function (sc) {
   $$('[data-b]').forEach(function (b) { sc.on(b, 'click', function (e) {
     e.preventDefault(); e.stopPropagation(); A.sfx('click', { vol: .3 }); if (!cur || m === 'load') return; var k = b.dataset.b;
     if (V) { if (k === 'stop') eject(); if (k === 'rew') V.currentTime = Math.max(0, V.currentTime - 12); if (k === 'ff') V.currentTime = Math.min(V.duration - 1 || 0, V.currentTime + 12); return; }
-    if (k === 'stop') { if (m === 'stop') eject(); else { m = 'stop'; clr(); clr2(); tube.mode = 'blue'; tube.cue = 0; tube.osd = 'STOP  \u25A0'; A.sfx('vhs_stop', { vol: .35 }); } }
+    if (k === 'stop') { if (m === 'stop') eject(); else { m = 'stop'; clr(); clr2(); tube.mode = 'blue'; tube.cue = 0; tube.osd = 'STOP  \u25A0'; A.sfx('tape_btn', { vol: .3 }); } }
     if (k === 'play' && m !== 'play') { clr(); tube.cue = 0; play(); }
-    if (k === 'ff' || k === 'rew') { clr(); clr2(); m = k; tube.mode = 'play'; tube.cue = k === 'ff' ? 1 : -1; tube.osd = k === 'ff' ? 'FF  \u25BA\u25BA' : 'REW  \u25C4\u25C4'; A.sfx('vhs_rewind_start', { vol: .14, dur: 1.6 }); }
+    if (k === 'ff' || k === 'rew') { clr(); clr2(); m = k; tube.mode = 'play'; tube.cue = k === 'ff' ? 1 : -1; tube.osd = k === 'ff' ? 'FF  \u25BA\u25BA' : 'REW  \u25C4\u25C4'; A.sfx('tape_btn', { vol: .24 }); }
   }); });
 };
 /* after you've seen the one with no label it gets into other places. ryan: i do not know why. i put it back in the box */

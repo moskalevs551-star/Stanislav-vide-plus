@@ -8,7 +8,8 @@ var W = 400, H = 300;
 PS.init.tv2 = function (sc) {
   var c = $('#tv'); if (!c) return; c.width = W; c.height = H;
   var x = c.getContext('2d'), o = document.createElement('canvas'), g = o.getContext('2d'); o.width = W; o.height = H;
-  var ch = 3, on = 1, tuned = 0, last = 0, T0 = {}, M = {}, typed = '', th = 0, snd = [], shot = -1, cap = null, capT = 0, bump = 0, red = 0, face = null, hz = 1, ohio = PS.ohio();
+  var ch = 3, on = 1, tuned = 0, last = 0, T0 = {}, M = {}, typed = '', th = 0, snd = [], shot = -1, cap = null, capT = 0, bump = 0, red = 0, face = null, hz = 1, NS = -1, nb = 3, nv = null,   /* иногда вместо канала попадается пустой синий сигнал */
+     ohio = PS.ohio();
   sc.iv(function () { ohio = PS.ohio(); }, 1000);
   function im(n) { if (!M[n]) { M[n] = new Image(); M[n].src = PS.root + 'img/' + n + (/\.\w+$/.test(n) ? '' : '.jpg'); } return M[n]; }
   function ok(i) { return i.complete && i.naturalWidth > 0; }
@@ -27,13 +28,13 @@ PS.init.tv2 = function (sc) {
 
   /* ---------- программы: [секунд, картинка, что при начале] ---------- */
   var P = {
-    2: { bed: ['c_goodnight_waltz', .11], L: [
+    2: { bed: null, L: [
       [11, function () { bg('#0c2a6c'); bar(0, 40, '#17459c'); txt(T('LAKESHORE WEATHER', 'ПОГОДА НА ОЗЕРЕ'), 14, 27, 18, '#ffe14a', 'left'); [[T('HARLOW', 'ХАРЛОУ'), 41], [T('SANDUSKY', 'САНДАСКИ'), 42], [T('HURON', 'ГУРОН'), 41], [T('TOLEDO', 'ТОЛИДО'), 38], [T('YOUR ROOM', 'ВАША КОМНАТА'), 68]].forEach(function (r, i) { txt(r[0], 24, 78 + i * 34, 18, '#fff', 'left'); txt(r[1] + '°', 374, 78 + i * 34, 18, '#8fd0ff', 'right'); }); }, CC(['weather_chilly', 'And here comes our weather report. Mostly cloudy in some of the coming days, and highs in the low seventies, but still a little chilly at night.', 'А вот и погода. Местами облачно, днём чуть за двадцать, но по ночам всё ещё прохладно.', 10])],
       [8, function (t) { pic('lake', 1.02 + t * .004); low(T('LAKE ERIE', 'ОЗЕРО ЭРИ'), T('waves 1 foot. same foot as yesterday', 'волна 30 см. та же, что вчера'), '#17459c'); }],
       [9, function (t) { pic('main', 1.08 - t * .004); low(T('LIVE: MAIN STREET', 'ПРЯМОЙ ЭФИР: ГЛАВНАЯ УЛИЦА'), '19°', '#17459c'); }, CC(['weather_hot', 'By the way, the weather is hot today.', 'Кстати, сегодня жарко.', 4])],
       [12, function (t) { bg('#0c2a6c'); bar(0, 40, '#17459c'); txt(T('THE NEXT FEW DAYS', 'БЛИЖАЙШИЕ ДНИ'), 14, 27, 18, '#ffe14a', 'left'); days.forEach(function (d, i) { if (t < 1 + i * 1.1) return; var X = 40 + i * 80; g.strokeStyle = '#5a86d8'; g.strokeRect(X - 36.5, 60.5, 73, 170); txt(d, X, 84, 16); if (sunny) { g.fillStyle = '#ffd83a'; g.beginPath(); g.arc(X, 126, 17, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(X + 9, 138, 15, 7, 0, 0, 7); g.fill(); txt('72', X, 186, 20, '#8fd0ff'); txt(T('sunny,\none cloud', 'солнце,\n1 облако'), X, 205, 11, '#fff', 'center', 0, 0); } else { g.fillStyle = '#aab4c8'; g.beginPath(); g.ellipse(X, 128, 25, 11, 0, 0, 7); g.ellipse(X - 6, 119, 14, 12, 0, 0, 7); g.fill(); txt([44, 43, 43, 41, 38][i], X, 186, 20, '#8fd0ff'); txt(T(['cloudy', 'cloudy', 'cloudy', 'cloudy', 'Friday'], ['облачно', 'облачно', 'облачно', 'облачно', 'пятница'])[i], X, 212, 12, '#fff', 'center', 0, 0); } }); }],
       [7, function (t) { pic('road', 1 + t * .01); low(T('OVERNIGHT', 'НОЧЬЮ'), T('dark, then darker toward the lake', 'темно, у озера темнее'), '#17459c'); }]] },
-    3: { bed: ['c_funny_to_me', .16], L: [
+    3: { bed: null, L: [
       [6, function () { bg('#b01818'); txt(T('CARTOONS', 'МУЛЬТИКИ'), 200, 130, 46, '#ffd83a'); txt(T('today: THE DOG', 'сегодня: СОБАКА'), 200, 178, 20); }],
       [5, function () { bg('#111'); txt(T('PART ONE', 'ЧАСТЬ ПЕРВАЯ'), 200, 130, 26); txt(T('he runs', 'она бежит'), 200, 168, 18, '#ccc'); }],
       [17, function (t) { dog(t, 1, 1); }],
@@ -50,7 +51,7 @@ PS.init.tv2 = function (sc) {
       [9, function (t) { pic('porch', 1 + t * .012); low(T('MAN ON PORCH', 'МУЖЧИНА НА КРЫЛЬЦЕ'), t < 6 ? T('Miller Road', 'Миллер-роуд') : T('caller was asked to check again', 'звонившую попросили посмотреть ещё раз')); }, CC(['man_was_gone', '...in the front porch. Police contacted caller, and the man was gone when they arrived.', '...на крыльце. Полиция связалась со звонившей. Когда приехали, мужчины уже не было.', 6])],
       [7, function () { pic('ctrl'); low(T('NEWS 4', 'НОВОСТИ 4'), T('good night', 'спокойной ночи')); }, CC(['see_you_tomorrow', 'Thanks a lot for watching, and we will see you tomorrow.', 'Спасибо, что смотрели. До завтра.', 5])],
       [16, function (t) { pic('ctrl', 1 + Math.max(0, t - 5) * .004); if (t > 9) { g.fillStyle = 'rgba(0,0,0,' + Math.min(.55, (t - 9) * .2) + ')'; g.fillRect(0, 0, W, H); } }]] },
-    5: { bed: ['c_ohio_c', .09], L: [
+    5: { bed: null, L: [
       [9, function () { bul(T('CABLE 5  HARLOW\nCOMMUNITY BOARD', 'КАБЕЛЬ 5  ХАРЛОУ\nДОСКА ОБЪЯВЛЕНИЙ')); mono(clk(), 200, 210, 30, '#fff', 'center'); }],
       [11, function () { bul(T('SATURDAY', 'СУББОТА')); [['10:00', T('Farm report', 'Новости для фермеров')], ['11:00', T('Club 5', 'Клуб 5')], ['12:00', T('Club 5 (cont.)', 'Клуб 5 (продолж.)')], ['12:30', T('Club 5 (cont.)', 'Клуб 5 (продолж.)')], ['1:00', T('Club 5 (cont.)', 'Клуб 5 (продолж.)')]].forEach(function (r, i) { mono(r[0], 92, 112 + i * 30, 18, '#ffe14a', 'right'); mono(r[1], 112, 112 + i * 30, 18, '#fff'); }); }],
       [9, function () { bul(T('BAKE SALE', 'ЯРМАРКА ПИРОГОВ')); mono(T('Methodist church, Sunday.\nWalt is bringing the beans\nagain. We talked to him.', 'Методистская церковь,\nвоскресенье. Уолт опять\nпринесёт фасоль. С ним\nговорили.'), 30, 116, 18, '#fff'); }],
@@ -63,7 +64,7 @@ PS.init.tv2 = function (sc) {
       [7, function (t) { pic('gas', 1.3, 40); low(T('HE SHOWED UP', 'ОН ПРИЕХАЛ'), T('after ten', 'после десяти'), '#0f5a3a'); }],
       [9, function (t) { pic('porch', 1.35 + t * .02, 10, 10); low(T('NOBODY ON PORCH', 'НА КРЫЛЬЦЕ НИКОГО'), t < 5 ? T('police are waiting for him', 'полиция его ждёт') : T('police went in to wait', 'полиция ждёт внутри'), '#0f5a3a'); }],
       [6, function (t) { pic('ctrl', 1.3, -70, 10); low(T('WEATHER', 'ПОГОДА'), T('yes', 'да'), '#0f5a3a'); }]] },
-    7: { bed: ['c_ohio_a', .13], L: [
+    7: { bed: null, L: [
       [6, function () { bg('#5a1470'); txt(T('SHOP AT HOME', 'МАГАЗИН НА ДИВАНЕ'), 200, 130, 32, '#ffd83a'); txt(T('you are already home', 'вы уже дома'), 200, 170, 18); }],
       [9, function (t) { item('head', T('GENTLEMAN, HEAD', 'ГОЛОВА, МУЖСКАЯ'), t < 5 ? '$24.95' : '$19.95', T('body sold separately', 'тело продаётся отдельно'), 1 + t * .006); }],
       [9, function (t) { item('heads', T('LADIES, ASSORTED', 'ДАМЫ, АССОРТИ'), t < 5 ? '$39.95' : '$29.95', t < 5 ? T('only 6 left', 'осталось 6') : T('only 7 left', 'осталось 7'), 1 + t * .006); }],
@@ -94,7 +95,7 @@ PS.init.tv2 = function (sc) {
       [15, function (t) { pic('bee3', 1.6); word('FOUND', t, 11.7); }, CC(['word_found_cat', "Here is your last word. We've all done a really great job, and the last word is found. I found my cat up in the tree.", 'Последнее слово. Мы все большие молодцы. Слово: нашёлся. Мой кот нашёлся на дереве.', 12])],
       [8, function (t) { pic('bee2', 1.1); }, CC(['kindergartners_time_is_up', "And time is up. Kindergartners, hold up your boards and let's see those big letters.", 'Время вышло. Малыши, поднимите доски, покажите нам эти большие буквы.', 5])],
       [16, function (t) { pic('bee1', 1 + t * .02); if (t > 11) { g.fillStyle = 'rgba(0,0,0,' + Math.min(1, (t - 11) * .5) + ')'; g.fillRect(0, 0, W, H); } }, CC(['walk_off_that_way', "Leave your eraser on the table. You're going to turn this side of the stage, and you're going to walk right off that way. Thank you very much. Great job, everybody.", 'Ластик оставьте на столе. Повернётесь вот сюда и уйдёте со сцены вон туда. Большое спасибо. Все молодцы.', 10])]] },
-    11: { bed: ['c_goodnight_waltz', .08], L: [
+    11: { bed: null, L: [
       [9, function (t) { pic('t1', 1 + t * .006); low(T('SEE NORTHWEST OHIO', 'ПРИЕЗЖАЙТЕ НА СЕВЕРО-ЗАПАД'), T('a Toledo station', 'станция в Толидо'), '#0f5a3a'); }, CC(['town_this_is_ours', 'Well, this is ours. We built it with civic pride, and remain proud of its dignity and friendly, tolerable characters.', 'Вот он, наш город. Мы строили его с гордостью и по-прежнему гордимся его достоинством и дружелюбными, терпимыми жителями.', 9])],
       [8, function (t) { pic('t3', 1.06 - t * .005); low(T('THE TOWN HALL', 'МЭРИЯ'), T('open Tuesdays, for an hour', 'по вторникам, один час'), '#0f5a3a'); }],
       [13, function (t) { pic('t2', 1 + t * .005); low(T('NIGHTLIFE', 'НОЧНАЯ ЖИЗНЬ'), T('a movie. bring a chair', 'кино. стул с собой'), '#0f5a3a'); }, CC(['town_always_on_the_job', "Our town is kept in order, and we are protected from unlawful and disrupting influences. It's a mighty good feeling to know that they're always on the job.", 'В нашем городе порядок, нас берегут от вредных влияний. До чего же приятно знать, что они всегда на посту.', 12])],
@@ -154,13 +155,14 @@ PS.init.tv2 = function (sc) {
   function label(n) { $('#tvc').textContent = pad(n, n > 99 ? 3 : 2); }
   function tune(n) {
     if (!on) power(1); hush(); ch = n; hz = 1; red = 0; shot = -1; st = -1; tuned = performance.now(); label(n); A.sfx('chan', { vol: .3, dur: .35 });
+    if (n === NS) { $('#tvc').textContent = '--'; nv = PS.nosig(sc, .34); snd.push(nv); T0[n] = tuned; return; }
     if (n === 666) { s('hum', { vol: .3, loop: true, rate: .6 }); T0[666] = tuned; return; }
     if (!P[n]) { s('static', { vol: .12, loop: true }); T0[n] = tuned; return; }
     if (!T0[n] || P[n].own) T0[n] = tuned; bed(n);
     P[n].L.forEach(function (l) { try { l[1](0); } catch (e) {} });
   }
   function power(v) { on = v; if (!v) { hush(); A.sfx('tvoff', { vol: .4 }); $('#tvc').textContent = '--'; tuned = performance.now(); } }
-  function step1(d) { var a = [2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13], i = a.indexOf(ch); if (ch === 5) i = d > 0 ? 2 : 3; if (i < 0) i = d > 0 ? -1 : a.length; var was = ch, n = a[(i + d + a.length) % a.length]; if ((was === 4 && n === 6) || (was === 6 && n === 4)) { hush(); label(5); bump = performance.now() + 230; A.sfx('chan', { vol: .3, dur: .35 }); sc.to(function () { tune(n); }, 230); } else tune(n); }
+  function step1(d) { if (ch !== NS && PS.nosigNow()) { nb = ch; return tune(NS); } if (ch === NS) ch = nb; var a = [2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13], i = a.indexOf(ch); if (ch === 5) i = d > 0 ? 2 : 3; if (i < 0) i = d > 0 ? -1 : a.length; var was = ch, n = a[(i + d + a.length) % a.length]; if ((was === 4 && n === 6) || (was === 6 && n === 4)) { hush(); label(5); bump = performance.now() + 230; A.sfx('chan', { vol: .3, dur: .35 }); sc.to(function () { tune(n); }, 230); } else tune(n); }
   function key(k) { if (typed.length > 2) typed = ''; typed += k; $('#tvc').textContent = typed; clearTimeout(th); if (typed.length >= 3) { tune(+typed); typed = ''; } else th = sc.to(function () { tune(+typed); typed = ''; }, 1300); }
   $$('.tvset [data-c]').forEach(function (b) { b.onclick = function () { step1(b.dataset.c === 'up' ? 1 : -1); }; });
   $$('.tvset [data-k]').forEach(function (b) { b.onclick = function () { A.sfx('click', { vol: .2 }); key(b.dataset.k); }; });
@@ -179,12 +181,13 @@ PS.init.tv2 = function (sc) {
     if (!on) { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); if (e < .5) { x.fillStyle = '#dfe8ff'; if (e < .22) x.fillRect(0, 149 - 60 * (1 - e / .22), W, 2 + 120 * (1 - e / .22)); else x.fillRect(200 - 180 * (1 - (e - .22) / .28), 149, 360 * (1 - (e - .22) / .28), 2); } return; }
     bg('#101010');
     if (bump > n) pic('cam/a01', 1.12);
+    else if (ch === NS) { bg('#0202f4'); if (nv && nv.v.readyState > 1) g.drawImage(nv.v, 0, 0, W, H); }
     else if (ch === 666) deep(e);
     else if (ch === 3 && ohio.getDay() === 6 && ohio.getHours() < 8) { bg('#111'); txt(T('CARTOONS START AT 8', 'МУЛЬТИКИ С 8'), 200, 130, 26, '#ffd83a'); txt(T('go back to bed', 'иди спать'), 200, 166, 18, '#ccc'); mono(clk(), 200, 220, 24, '#fff', 'center'); }
     else if (p && !(ch === 5 && chan5(e))) { var t = (n - T0[ch]) / 1000, tot = 0, i; p.L.forEach(function (l) { tot += l[0]; }); t %= tot; for (i = 0; i < p.L.length && t >= p.L[i][0]; i++) t -= p.L[i][0]; if (i !== shot) { var f = shot === -1; shot = i; if (p.L[i][2] && (!f || t < 1.2)) p.L[i][2](); } p.L[i][1](t); }
     else if (ch === 47 && e > 7 && e < 8.2) pic('cam/l1', 1.1);
     caption();
-    k = bump > n ? .3 : e < .45 ? .85 : ch === 666 ? .06 : p ? (p.snow ? p.snow * hz : .06) : ch === 47 && e > 7 && e < 8.2 ? .5 : 1;
+    k = bump > n ? .3 : e < .45 ? .85 : ch === 666 ? .06 : ch === NS ? .03 : p ? (p.snow ? p.snow * hz : .06) : ch === 47 && e > 7 && e < 8.2 ? .5 : 1;
     x.globalCompositeOperation = 'source-over'; x.drawImage(o, 0, 0); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .16; x.drawImage(o, 3, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
     y = Math.floor(n * .03) % 360; if (y < H - 9) x.drawImage(c, 0, y, W, 9, Math.sin(n * .01) * 6, y, W, 9); if (Math.random() < .07 + k * .4) { y = ri(0, H - 8); x.drawImage(c, 0, y, W, 6, ri(-20, 20), y, W, 6); }
     snow(k); x.drawImage(L, 0, 0, W, H);

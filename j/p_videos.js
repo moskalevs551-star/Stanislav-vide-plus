@@ -60,8 +60,9 @@ PS.init.videos_x = function (sc) {
   function run(list, i) { st.q = list; st.i = i % list.length; st.n = 0; blueOn(0); clip(list[st.i]); fuzz(PS.ri(120, 300)); }
   function light() { $$('.vdc').forEach(function (c) { c.style.display = 'none'; }); $('#vc_0').style.display = 'none'; var c = $('#vc_' + (st.tape || '0')); if (c) c.style.display = 'block'; $$('.lgl a').forEach(function (a) { a.className = a.getAttribute('data-k') === st.tape ? 'on' : ''; }); tick.textContent = st.tape ? alt(st.tape) : T('NO TAPE. TAKE ONE', 'ПУСТО. БЕРИ КАССЕТУ'); }
   function alt(k) { var a = $('.vds a[data-k="' + k + '"] img'); return a && k !== 'old' ? a.alt : 'ROSH TAPES'; }
-  function tune(c) {
+  function tune(c, hand) {
     if (!st.on) return power(true); hush(); st.ch = c; st.m = 'play'; A.sfx('chan', { vol: .32 });
+    if (hand && c !== 3 && PS.nosigNow()) { blueOn(0); clip(null); fuzz(260); var ns = PS.nosig(sc, .34); ns.v.id = 'h-ns'; ns.v.style.cssText = 'position:absolute;left:0;top:0;width:276px;height:218px;object-fit:fill;background:#0202f4'; v.parentNode.insertBefore(ns.v, v.nextSibling); snd.push(ns); later(function () { show(snow, 0); }, 280); osd(); o2.textContent = ''; return; }
     if (c === 3) return deck(); var l = CH[c]; if (l) run(l, c === 4 ? PS.ri(0, 20) : 0); else { blueOn(0); clip(null); fuzz(200); }
     osd(); name(); PS.status(c === 5 ? T('channel 5 is not on any more', 'пятого канала больше нет') : T('channel ', 'канал ') + c);
     if (c === 5 && D >= 3) later(function () { show(snow, 0); blueOn(1, T('We are still on.\nPlease stay\nin your seats.', 'Мы ещё в эфире.\nОставайтесь\nна местах.')); }, 2600);
@@ -74,7 +75,7 @@ PS.init.videos_x = function (sc) {
     (t.s || []).forEach(function (s) { var o = { vol: s[1] }; for (var k in s[2]) o[k] = s[2][k]; snd.push(A.sfx(s[0], o)); });
     (t.c || []).forEach(function (c) { later(function () { cap.textContent = c[1]; later(function () { cap.textContent = ''; }, 2400); }, c[0] * 1000 + 600); });
     if (t.max) later(jam, t.max * 1000);
-    if (st.tape === 'blank') { var n = Math.min(3, (S.flags.vdblank || 0) + 1); PS.flag('vdblank', n); t.v = ['blank' + n]; run(t.v, 0); if (n === 3 && D >= 2) later(function () { clip(null); show(snow, 0); blueOn(0); A.sfx('vhsstop', { vol: .3 }); later(function () { eject(); }, 1800); }, 21e3); }
+    if (st.tape === 'blank') { var n = Math.min(3, (S.flags.vdblank || 0) + 1); PS.flag('vdblank', n); t.v = ['blank' + n]; run(t.v, 0); if (n === 3 && D >= 2) later(function () { clip(null); show(snow, 0); blueOn(0); A.sfx('tape_btn', { vol: .3 }); later(function () { eject(); }, 1800); }, 21e3); }
   }
   function jam() { A.sfx('glitch1', { vol: .25, dur: 1.4 }); v.playbackRate = .3; cap.textContent = T('(crunch)', '(хрусь)'); fuzz(1500); later(function () { cap.textContent = ''; eject(); PS.status(T('it ate it. again', 'зажевал. опять')); }, 1600); }
   function power(x) {
@@ -87,10 +88,10 @@ PS.init.videos_x = function (sc) {
   /* ---- tapes ---- */
   function spine(k) { return $('.vds a[data-k="' + k + '"]'); }
   function eject(quiet) {
-    if (!st.tape) return; hush(); var a = spine(st.tape); if (a) a.className = ''; st.tape = null; st.m = 'play'; light(); if (!quiet) A.sfx('vhsstop', { vol: .3 });
+    if (!st.tape) return; hush(); var a = spine(st.tape); if (a) a.className = ''; st.tape = null; st.m = 'play'; light(); if (!quiet) A.sfx('tape_btn', { vol: .3 });
     if (st.ch === 3 && st.on) { clip(null); show(snow, 0); blueOn(1, T('NO TAPE', 'НЕТ КАССЕТЫ')); osd(); if (!quiet) later(function () { if (st.on && !st.tape && st.ch === 3 && !st.busy) tune(4); }, 5e3); }
   }
-  function load(k) { st.busy = 0; st.tape = k; st.on = true; st.m = 'play'; st.sec = V[k].t || 0; hush(); A.sfx('vhsin', { vol: .35 }); light(); PS.status(alt(k)); later(function () { hush(); deck(); }, 700); st.ch = 3; clip(null); show(snow, 0); blueOn(1); osd(); if (A.cur && k !== 'halo') A.duck(.25, 9000); }
+  function load(k) { st.busy = 0; st.tape = k; st.on = true; st.m = 'play'; st.sec = V[k].t || 0; hush(); A.sfx('tape_in', { vol: .3 }); light(); PS.status(alt(k)); later(function () { hush(); deck(); }, 700); st.ch = 3; clip(null); show(snow, 0); blueOn(1); osd(); if (A.cur && k !== 'halo') A.duck(.25, 9000); }
   function take(k) {
     var a = spine(k); if (!a) a = spine(k = 'old'); if (!a || st.busy) return; if (st.tape === k) { A.sfx('click', { vol: .3 }); st.m = 'play'; hush(); deck(); return; }
     eject(1); st.busy = 1; feed(a, $('img', a), function () { load(k); });
@@ -113,11 +114,11 @@ PS.init.videos_x = function (sc) {
 
   /* ---- buttons ---- */
   var hits = 0;
-  function spin(m) { if (!st.on) return; if (!st.tape) { A.sfx('click', { vol: .3 }); if (st.ch !== 3) tune(3); return; } if (st.ch !== 3 || st.m === 'stop') { st.m = 'play'; hush(); deck(); } st.m = m; st.till = Date.now() + 2600; A.sfx('rew', { vol: .22, dur: 2.4 }); if (st.cur) v.playbackRate = 4; osd(); }
+  function spin(m) { if (!st.on) return; if (!st.tape) { A.sfx('click', { vol: .3 }); if (st.ch !== 3) tune(3); return; } if (st.ch !== 3 || st.m === 'stop') { st.m = 'play'; hush(); deck(); } st.m = m; st.till = Date.now() + 2600; A.sfx('tape_btn', { vol: .24 }); if (st.cur) v.playbackRate = 4; osd(); }
   var KEY = {
-    up: function () { tune(st.ch >= 13 ? 2 : st.ch + 1); }, down: function () { tune(st.ch <= 2 ? 13 : st.ch - 1); }, tv: function () { power(!st.on); },
+    up: function () { tune(st.ch >= 13 ? 2 : st.ch + 1, 1); }, down: function () { tune(st.ch <= 2 ? 13 : st.ch - 1, 1); }, tv: function () { power(!st.on); },
     play: function () { if (!st.on) return power(true); st.m = 'play'; hush(); A.sfx('click', { vol: .3 }); deck(); },
-    stop: function () { if (!st.on) return; if (!st.tape) { A.sfx('click', { vol: .3 }); tune(3); return; } if (st.m === 'stop') { eject(); return; } hush(); st.m = 'stop'; A.sfx('vhsstop', { vol: .3 }); deck(); PS.status(T('press it again and the tape comes out', 'нажми ещё раз, кассета выйдет')); },
+    stop: function () { if (!st.on) return; if (!st.tape) { A.sfx('click', { vol: .3 }); tune(3); return; } if (st.m === 'stop') { eject(); return; } hush(); st.m = 'stop'; A.sfx('tape_btn', { vol: .3 }); deck(); PS.status(T('press it again and the tape comes out', 'нажми ещё раз, кассета выйдет')); },
     rew: function () { spin('rew'); }, ff: function () { spin('ff'); },
     rec: function () { if (!st.on) return; if (st.ch !== 3) tune(3); st.m = 'rec'; A.sfx('click', { vol: .4 }); osd(); PS.status(T('ryan broke the tab off. nobody tapes over the dog', 'рай отломал язычок. собаку никто не затрёт')); sc.to(function () { if (st.m === 'rec') { st.m = 'play'; osd(); } }, 2600); },
     slot: function () { A.sfx('clamp', { vol: .15 }); if (st.tape) eject(); else PS.status(T('its empty. take one off the shelf', 'пусто. возьми с полки')); },

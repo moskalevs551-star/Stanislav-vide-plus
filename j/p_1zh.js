@@ -90,7 +90,7 @@ PS.init.z_2014 = function (sc) {
   var c = $('#m4cl'); function clk() { try { c.textContent = new Date(Date.now() - 42e4).toLocaleTimeString(T('en-US', 'ru-RU'), { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', second: '2-digit' }); } catch (e) {} } if (c) { clk(); sc.iv(clk, 1000); }
   /* player. it only shows the time */
   var k = 0, on = 0, sec = 0, h;
-  function tr() { $('#m4tr').textContent = TR[k][0]; $('#m4al').textContent = TR[k][1]; sec = 0; $('#m4ti').textContent = '0:00'; if (h) h.stop(); h = null; if (on && k === 5) h = A.sfx('c_lullaby', { vol: .12, low: 900, rate: .8, dur: 47 }); if (on && k === 4) h = A.sfx('mbradio', { vol: .14, low: 700 }); }
+  function tr() { $('#m4tr').textContent = TR[k][0]; $('#m4al').textContent = TR[k][1]; sec = 0; $('#m4ti').textContent = '0:00'; if (h) h.stop(); h = null; if (on && k === 4) h = A.sfx('mbradio', { vol: .14, low: 700 }); }
   sc.on($('#m4pl'), 'click', function () { on = !on; this.textContent = on ? '||' : '>'; if (!on) { if (h) h.stop(); h = null; } else if (k > 3) tr(); });
   sc.on($('#m4nx'), 'click', function () { k = (k + 1) % TR.length; tr(); }); sc.on($('#m4pv'), 'click', function () { k = (k + TR.length - 1) % TR.length; tr(); });
   sc.iv(function () { if (on) { sec++; $('#m4ti').textContent = Math.floor(sec / 60) + ':' + PS.pad(sec % 60); } }, 1000); sc.add(function () { if (h) h.stop(); });

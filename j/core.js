@@ -134,6 +134,14 @@ A.load = function (n) {
   if (A.buf[n]) return Promise.resolve(A.buf[n]);
   return fetch(ROOT + 'a/s/' + n + '.mp3').then(function (r) { return r.arrayBuffer(); }).then(function (b) { return A.ctx.decodeAudioData(b); }).then(function (b) { A.buf[n] = b; return b; });
 };
+/* синий экран без сигнала: ролик 10 минут по кругу, со звуком. включается сам при щёлканье каналов (заказчик, 24.12) */
+PS.nosigNow = function () { return Math.random() < .12; };
+PS.nosig = function (sc, vol) {
+  var v = document.createElement('video'), h = { v: v, stop: function () { if (h.dead) return; h.dead = 1; v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } };
+  v.playsInline = true; v.loop = true; v.preload = 'auto'; v.src = ROOT + 'a/v/nosig.mp4'; v.volume = vol;
+  if (A.ctx) try { var g = A.ctx.createGain(); g.gain.value = vol; v.volume = 1; A.ctx.createMediaElementSource(v).connect(g); g.connect(A.fx); } catch (e) {}
+  v.play().catch(function () { v.muted = true; v.play().catch(function () {}); }); sc.add(h.stop); return h;
+};
 A.sfx = function (n, o) {
   o = o || {}; if (!A.ctx) return { stop: function () {} };
   var h = { stop: function () { h.dead = 1; if (h.s) { try { ramp(h.g.gain, 0, .12); h.s.stop(A.ctx.currentTime + .15); } catch (e) {} } } };

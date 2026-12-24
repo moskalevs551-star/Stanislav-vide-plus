@@ -62,7 +62,7 @@ PS.init.g1_mail = function (sc) {
   $$('tr[data-l]').forEach(function (r) { sc.on(r, 'click', function (e) { e.preventDefault(); letter(r.dataset.l); }); });
   $('#gm-form').onsubmit = function (e) {
     e.preventDefault(); var i = $('#gm-key'), raw = i.value.trim().toLowerCase(), k = raw.replace(/[граоум]/g, function (c) { return { г: 'g', р: 'r', а: 'a', м: 'm', о: 'o', у: 'o' }[c]; }), m = $('#gm-err'); if (!k) return false;
-    if (drafts(k)) { PS.flag('g1_mail', k); A.sfx('mboxd', { vol: .3 }); return false; }
+    if (drafts(k)) { PS.flag('g1_mail', k); A.sfx('click', { vol: .3 }); return false; }
     m.textContent = /^(grand?ma|gramma|granny|nana|ruth|grandma ruth|бабушка|бабуля|бабушка рут|рут|баба)$/.test(raw) ? T('Wrong password. That is what everybody calls her.', 'Неверный пароль. Так её зовут все.') : T('Wrong password.', 'Неверный пароль.'); A.sfx('err', { vol: .25 }); i.value = ''; return false;
   };
   function bye() { PS.win({ sc: sc, title: T('Sign out', 'Выход'), icon: 'info', body: T('You are signing out. 13 messages were kept.', 'Вы выходите из почты. Сохранено писем: 13.'), on: function () { PS.go(PS.lr + 'home.html'); } }); }
