@@ -246,7 +246,7 @@ function film(s, tick) {
 /* страница ролика */
 P.watch = function () {
   var v = BY[arg('v')]; if (!v) { gone(); return; } document.title = 'YouTube - ' + v.t; $('#wt').textContent = v.t; Y.n = (Y.n || 0) + 1; PS.save();
-  $('#pl').innerHTML = '<div id="sc"></div>' + bar(v); var pl = player(v, !v.no && Y.n >= 2 && !S.flags.calm);
+  $('#pl').innerHTML = '<div id="sc"></div>' + bar(v); var pl = stage() > 9 ? hplay(v) : player(v, !v.no && Y.n >= 2 && !S.flags.calm);
   $('#yo').innerHTML = v.no ? '<span class="sm g">' + T('This video cannot be watched on youtube.com.', 'Посмотреть это видео на youtube.com нельзя.') + '</span>' : '<a class="sm" target="_blank" rel="noopener" href="' + REAL + (v.s ? 'shorts/' + v.id : 'watch?v=' + v.id) + '">' + T('Watch this video on youtube.com', 'Смотреть это видео на youtube.com') + '</a>';
   /* звёзды: голосуют свои, потом ты */
   var rs = $('#yrs'), ri = $('i', rs), rm = $('#yrm'); function rate(n) { ri.style.width = 21 * n + 'px'; } function base() { var r = rated(v); rate(r.a); rm.textContent = voters(r); rm.title = voters(r, 1); } base();
@@ -380,12 +380,79 @@ function spoil(n) {
 /* ---------- логотип ----------
    Заказчик, 24.12: «если нажимать на лого ютуба, он становится мясным, постепенно, штук 10 нажатий, не сразу». Стадию помнит вкладка. Картинки делает tools/make_yt_meat.py */
 function meat(hit) {
-  var i = $('#mh .lg img, #mh .ls img'), n = 0; if (!i || S.flags.calm) return; try { n = +sessionStorage.getItem('ytm') || 0; if (hit) sessionStorage.setItem('ytm', n = Math.min(10, n + 1)); } catch (e) {} if (!n) return;
+  var i = $('#mh .lg img, #mh .ls img'), n = 0; if (!i || S.flags.calm || arg('u') === '666') return; try { n = +sessionStorage.getItem('ytm') || 0; if (hit) sessionStorage.setItem('ytm', n = Math.min(10, n + 1)); } catch (e) {} if (!n) return;
   var s = i.closest('.ls') ? 'logo_s' : 'logo', w = s === 'logo' ? 123 : 103, h = s === 'logo' ? 63 : 37, p = i.parentNode, d = $('.mti', p), nx = new Image();
   if (!d) { i.style.visibility = 'hidden'; p.style.position = 'relative'; d = PS.el('img', 'position:absolute;left:-8px;top:-8px;max-width:none;border:0'); d.className = 'mti noslow'; d.alt = 'YouTube'; d.width = w + 16; d.height = h + 22; p.appendChild(d); }
   d.src = UI + 'meat/' + s + '_' + n + '.png'; if (n < 10) nx.src = UI + 'meat/' + s + '_' + (n + 1) + '.png'; d.classList.toggle('beat', n > 7);
-  if (n > 5) { var b = $('#mtb') || sc.node(PS.el('div', 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;background:url(' + UI + 'meat/tile.jpg)')); b.id = 'mtb'; b.style.opacity = (n - 5) / 5; root.style.background = '#fff'; root.style.boxShadow = '0 0 0 12px #fff'; }
+  curse(n);
   if (hit) { A.sfx('chew', { vol: .05 + n * .018, dur: .45, low: 700 + n * 90, rate: PS.rand(.8, 1) }); d.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + (1 + n * .008) + ',' + (1 - n * .012) + ')' }, { transform: 'scale(1)' }], 260); }
+}
+/* ---------- проклятый YouTube ----------
+   Заказчик, 24.12: «весь ютуб должен стать проклятым, как популярный интернет-хоррор о нём», а серые странички с комнатами и пустой профиль 666 остаются как были.
+   Вместе с логотипом портится всё: 4 пропадают картинки, 6 страница краснеет и теряет буквы, 9 чернеет, 10 зарастает. Тогда в каждом окошке один и тот же ролик (hplay), остановить его нельзя.
+   Доиграл или ушли по жёлтой полосе: всё снова чистое. Картинки и ролик делает tools/make_yt_hell.py. Подсказок нет */
+var MT = UI + 'meat/', was = new WeakMap(), HV = /^(RoshTapes|Marv|AsHLeY|xX_Slayer_xX|static86)$/;
+function stage() { try { return S.flags.calm || arg('u') === '666' ? 0 : +sessionStorage.getItem('ytm') || 0; } catch (e) { return 0; } }
+function heal() { try { sessionStorage.removeItem('ytm'); } catch (e) {} }
+function frames(n) {
+  $$('#yt .tw img:not(.ql), #yt .fe .po, #yt #ca').forEach(function (x, i) {
+    var o = x.dataset.o || (x.dataset.o = x.getAttribute('src')), s = n > 9 ? MT + 'h' + hash(o) % 12 + '.jpg' : n > 4 || i % 3 === 1 ? MT + 'x.png' : o; if (x.getAttribute('src') !== s) x.src = s; if (n > 4) x.alt = x.title = '';
+  });
+}
+/* буквы: сначала точки, потом одна и та же буква, потом шестёрки. что-то всегда можно прочесть. вместо имён везде твоё */
+function letters(n) {
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), t, o, m = me(); while ((t = w.nextNode())) {
+    if (!/\S/.test(t.nodeValue) || t.parentNode.closest('#ct, #tm, script, style')) continue; o = was.get(t); if (o === undefined) was.set(t, o = t.nodeValue); var h = hash(o), v;
+    if (n > 9 && HV.test(o.trim())) v = m; else if (o.indexOf(m) >= 0) v = o; else v = o.replace(/\S+/g, function (x, i) { var k = (h + i * 7919) % 100; return n < 8 ? k < (n - 5) * 24 ? '.'.repeat(x.length) : x : n < 10 ? k < (n - 5) * 20 ? 'd'.repeat(x.length) : x : k < 34 ? 'd'.repeat(x.length) : k < 60 ? '6'.repeat(x.length) : x; });
+    if (t.nodeValue !== v) t.nodeValue = v;
+  }
+}
+function curse(n) {
+  var b = document.body, c = b.classList, m = $('#mtb'); if (n < 4) return; b.dataset.m = n; c.toggle('burn', n > 6 && n < 10); c.toggle('coal', n === 9); c.toggle('hl', n > 9);
+  if (n > 5) { if (!m) { m = sc.node(PS.el('div', 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;background:url(' + MT + 'tile.jpg)')); m.id = 'mtb'; } m.style.opacity = (n - 5) / 5; }
+  function all() { var k = stage(); if (k < 4) return; frames(k); if (k > 5) letters(k); } all();
+  if (n > 7) document.title = 'YouTube - ' + '6'.repeat(n + 6); if (n > 6) A.ambient('flesh', n > 9 ? .16 : (n - 6) * .03, 3);
+  if (n > 9 && !$('#hwf')) { var f = sc.node(PS.el('div', 'position:absolute;width:0;height:0;overflow:hidden', '<svg width="0" height="0"><filter id="hw" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="6"/><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter></svg>')); f.id = 'hwf'; }
+  if (!root.mo) { var q = 0, mo = root.mo = new MutationObserver(function () { clearTimeout(q); q = setTimeout(all, 40); }); mo.observe(root, { childList: true, subtree: true }); sc.add(function () { mo.disconnect(); clearTimeout(q); delete b.dataset.m; c.remove('burn', 'coal', 'hl'); }); }
+}
+/* ролик. пауза не держит, ссылки не уводят, окно пустое. выход один и он всегда на месте: полоса сверху. криков и тряски нет: ждёшь, рука выходит медленно, потом тишина и настроечная таблица */
+function hplay(v) {
+  var s = $('#sc'), box = $('#pl'), DUR = 34, on = 0, fin = 0, vd, W = [], did = {}, pz = 0, still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function show(t) { var k = t / DUR, tr = $('#tr'), w = tr.clientWidth - 2; $('b', tr).style.width = $('s', tr).style.width = k * w + 'px'; $('#kn').style.left = 1 + k * w + 'px'; $('#tm').innerHTML = '0' + Math.min(6, Math.floor(t / 5)) + ':66 / <i>66:66</i>'; }
+  function start() {
+    if (on) return; on = 1; A.music(null); PS.flag('quiet', Date.now() + 60000); vd = document.createElement('video'); vd.muted = true; vd.playsInline = true; vd.className = 'po'; vd.src = MT + 'film.mp4'; s.innerHTML = '<img class="ld" src="' + UI + 'load.gif" width="40" height="40" alt="">'; s.appendChild(vd); (new Image()).src = MT + 'hand.png';
+    var p = vd.play(); if (p && p.catch) p.catch(function () {}); sc.on(vd, 'ended', reach); sc.on(vd, 'error', reach); sc.to(function () { if (vd.currentTime < .3) reach(); }, 14000); A.ambient('drone2', .16, 4); $('#cp').src = UI + 'p_pause.png';
+    sc.raf(function () {
+      if (fin) return false; var t = vd.currentTime, k = Math.max(0, Math.min(1, (t - 6) / 14)); show(t); if (!still && k) box.style.transform = 'rotate(' + (Math.sin(t * .8) * 5.5 * k).toFixed(2) + 'deg) skewX(' + (Math.sin(t * .53) * 3 * k).toFixed(2) + 'deg)';
+      if (t > 7 && !did.w) { did.w = 1; blank(); } if (t > 11 && !did.h) { did.h = 1; A.ambient('heart', .22, 5); } if (t > 20 && !did.g) { did.g = 1; A.ambient('gut', .2, 4); A.ambient('heart', .42, 8); }
+    });
+  }
+  function blank() { W.push(PS.win({ sc: sc, w: 230, title: '&nbsp;', body: '<div style="height:30px"></div>', btn: ['<span style="display:inline-block;width:56px">&nbsp;</span>'], on: function () { if (!fin) sc.to(function () { if (!fin) tasks(); }, 1100); } })); }
+  /* снять задачу можно только одну, и это не она */
+  function tasks() {
+    var y = 'YouTube - 6666666666666', L = [y + T(' (not responding)', ' (не отвечает)'), 'RoshTapes', me()];
+    function list() { return L.map(function (x, i) { return '<div style="padding:1px 4px;white-space:nowrap;overflow:hidden' + (i ? '' : ';background:#000080;color:#fff') + '">' + esc(x) + '</div>'; }).join(''); }
+    W.push(PS.win({ sc: sc, w: 300, title: T('Close Program', 'Завершение работы программы'), body: '<div class="tk" style="height:112px;overflow:hidden;background:#fff;color:#000;border:2px inset #ddd">' + list() + '</div>', btn: [T('End Task', 'Снять задачу'), T('Shut Down', 'Завершить работу')], press: function (i, w) { A.sfx('click', { vol: .3 }); if (L.length > 1 && L[L.length - 1] !== y) L.pop(); else if (L.length < 7) L.push(y); $('.tk', w).innerHTML = list(); return false; } }));
+  }
+  function reach() {
+    if (fin) return; fin = 1; W.forEach(function (w) { if (w.parentNode) w.remove(); }); box.style.transition = 'transform 1.2s'; box.style.transform = 'none'; box.scrollIntoView({ block: 'center', behavior: 'smooth' }); s.innerHTML = ''; s.style.cursor = 'default'; A.ambient('drone2', .3, 4);
+    sc.to(function () {
+      var r = s.getBoundingClientRect(), z = PS.z || 1, bot = Math.max(0, innerHeight - (r.bottom - r.height * 32 / 385)), h = r.height * .95 / z, big = Math.max(innerHeight / r.height * 1.15, 2.2);
+      var d = sc.node(PS.el('div', 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:850;background:#000;opacity:0;pointer-events:none')), l = sc.node(PS.el('div', 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:860;pointer-events:none;clip-path:inset(0 0 ' + bot / z + 'px 0)', '<img class="noslow" src="' + MT + 'hand.png" alt="" style="position:absolute;max-width:none;border:0;height:' + h + 'px;left:' + (r.left + r.width / 2) / z + 'px;top:' + (r.bottom / z - h) + 'px;transform-origin:50% 92%">')), i = $('img', l);
+      var X = 'translateX(-50%) ', a = i.animate([{ transform: X + 'translateY(100%) scale(.62) rotate(-7deg)', filter: 'brightness(.12)', offset: 0 }, { transform: X + 'translateY(38%) scale(.7) rotate(-4deg)', filter: 'brightness(.5)', offset: .3 }, { transform: X + 'translateY(30%) scale(.74) rotate(-4deg)', filter: 'brightness(.6)', offset: .42 }, { transform: X + 'translateY(4%) scale(1.15) rotate(3deg)', filter: 'brightness(.95)', offset: .72 }, { transform: X + 'translateY(6%) scale(' + big + ') rotate(1deg)', filter: 'brightness(1.05)', offset: 1 }], { duration: 7600, easing: 'ease-in-out', fill: 'forwards' });
+      d.animate([{ opacity: 0 }, { opacity: .25, offset: .4 }, { opacity: .8 }], { duration: 7600, fill: 'forwards' }); A.sfx('scrape', { vol: .12, low: 500, rate: .6 }); sc.to(function () { A.ambient('heart', .6, 2); }, 2600); a.onfinish = bars; sc.to(bars, 8600);
+    }, 1300);
+  }
+  function bars() {
+    if (did.b) return; did.b = 1; A.quiet(.08); var c = ['#a8a8a8', '#b4b400', '#00b4b4', '#00b400', '#b400b4', '#b40000', '#0000b4'], g = c.map(function (x, i) { return x + ' ' + i * 100 / 7 + '% ' + (i + 1) * 100 / 7 + '%'; }).join(','); sc.node(PS.el('div', 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:9300;background:linear-gradient(90deg,#fff,#000) 0 100%/60% 25% no-repeat,linear-gradient(#000,#000) 0 100%/100% 25% no-repeat,linear-gradient(90deg,' + g + ')'));
+    heal(); S.hy = (S.hy || 0) + 1; PS.save(); sc.to(function () { PS.go(U('index.html')); }, 4300);
+  }
+  s.innerHTML = '<img class="po" src="' + MT + 'h' + hash(v.id) % 12 + '.jpg" alt=""><img class="bg" src="' + UI + 'p_big.png" width="72" height="52" alt="play">'; show(0);
+  sc.on(s, 'click', function () { if (!on) start(); else hold(); }); sc.on($('#ct'), 'click', function () { if (!on) start(); else hold(); });
+  /* пауза: темнеет, думает и играет дальше */
+  function hold() { if (pz || fin) return; pz = 1; $('#cp').src = UI + 'p_play.png'; vd.style.opacity = .25; A.sfx('click', { vol: .3 }); sc.to(function () { pz = 0; if (fin) return; vd.style.opacity = 1; $('#cp').src = UI + 'p_pause.png'; }, 900); }
+  function stay(e) { if (!on) return; var l = e.type === 'submit' ? e.target : e.target.closest('a, .tt td, .xh'); if (!l) return; e.preventDefault(); e.stopPropagation(); A.sfx('chew', { vol: .16, dur: .4, low: 1100 }); if (l.tagName === 'A' && !l.children.length) l.textContent = '6'.repeat(Math.max(3, Math.min(24, l.textContent.length))); if (!fin) box.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  root.addEventListener('click', stay, true); root.addEventListener('submit', stay, true); return { start: start };
 }
 /* ---------- люди ---------- */
 P.user = function () {
@@ -424,7 +491,7 @@ P.help = function () { var b = document.getElementById('p-' + (arg('p') || 'inde
 /* полоса братьев над чужим сайтом, как рамка у бесплатных хостингов: всегда видна, всегда выводит домой (заказчик, 24.12: «на основной сайт почти не выбраться»).
    лежит снаружи #yt, поэтому пустой профиль её не гасит */
 function frame() {
-  var b = PS.el('div', '', '<a href="' + PS.lr + 'home.html"><b>&lt;&lt; ' + T('BACK TO RoshTapes', 'НАЗАД НА RoshTapes') + '</b></a><span>' + T('this is not our page. ours has a dog', 'это не наш сайт. на нашем есть собака') + '</span>'); b.id = 'rtb'; document.body.appendChild(b); sc.node(b);
+  var b = PS.el('div', '', '<a href="' + PS.lr + 'home.html"><b>&lt;&lt; ' + T('BACK TO RoshTapes', 'НАЗАД НА RoshTapes') + '</b></a><span>' + T('this is not our page. ours has a dog', 'это не наш сайт. на нашем есть собака') + '</span>'); b.id = 'rtb'; document.body.appendChild(b); sc.node(b); sc.on(b, 'click', heal);          /* ушёл домой: логотип снова чистый */
 }
 PS.init.yt = function (sc0) {
   root = $('#yt'); if (!root) return; sc = sc0; page = {}; here = location.href; load(); document.body.classList.toggle('ru', PS.ru); var k = root.dataset.p, ys = history.state && history.state.ys, ic = $('link[rel*=icon]'); frame(); chrome(root.dataset.tab || '');
@@ -434,7 +501,7 @@ PS.init.yt = function (sc0) {
   var nr = k === 'user' && arg('u') === '666' ? 0 : reloads();
   if (nr > 4) { S.y6 = 1; PS.save(); document.body.style.background = '#000'; sc.add(function () { document.body.style.background = ''; }); var nb = $('#rtb'); if (nb) nb.style.visibility = 'hidden'; A.sfx('glitch1', { vol: .3 }); sc.to(noname, 900); return; }
   try { if (P[k]) P[k](); } catch (e) { console.error('yt', k, e); }
-  if (nr > 1) spoil(nr);
+  if (nr > 1 && stage() < 4) spoil(nr);
   root.classList.add('on'); if (ys) scrollTo(0, ys);
   sc.on(root, 'submit', function (e) { var f = e.target; if (!f.dataset.f) return; e.preventDefault(); A.sfx('click', { vol: .3 }); PS.go(U('results.html?q=' + encodeURIComponent(f.q.value.trim()) + (f.t.value ? '&t=' + f.t.value : ''))); });
   meat();
