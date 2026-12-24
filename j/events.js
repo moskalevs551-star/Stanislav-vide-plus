@@ -101,7 +101,7 @@ ev('guest-line', 2, 14, 1, 't', 'word', on('guestbook'), function (sc) { var g =
 ev('two-voices', 2, 5, 1, 't', 'word', function () { return $$('#main .post .a').length > 2; }, function (sc) { var L = $$('#main .post .a').filter(FX.visible); L.forEach(function (a, i) { sc.to(function () { var o = a.textContent; a.textContent = /static86|Рай|Ryan/.test(o) ? T('-- Danny', '-- Дэнни') : '-- static86'; sc.to(function () { a.textContent = o; }, 7000); }, i * 500); }); });
 
 /* =================== ЗВУКИ С ПОДПИСЬЮ =================== */
-function snd(id, d, w, max, on, run) { ev(id, d, w, max, 't', 'snd', on, run); }
+function snd(id, d, w, max, on, run) { ev(id, d, w, max, 't', 'snd', function (p) { return !/^(tape|videos|tv$)/.test(p && p.name || '') && on(p); }, run); }
 snd('knock3', 1, 5, 2, any, function (sc) {   /* три раза. если постучать в ответ, ответят */
   A.duck(.1, 9000); A.sfx('knock', { vol: .5, pan: -.7, low: 2000, dur: 1.9 }); thump(sc, 3); cap(sc, 'knocking', 'стучат', 4200); var c = 0, t = 0;
   sc.on(document, 'pointerdown', function () { var n = Date.now(); c = n - t < 1200 ? c + 1 : 1; t = n; if (c === 3 && !S.flags.knocked) { PS.flag('knocked', 1); sc.to(function () { A.sfx('knock', { vol: .7, pan: -.7, low: 2600, dur: 1.9 }); thump(sc, 3, 520, 4); cap(sc, 'knocking', 'стучат', 4000); }, 2600); } });

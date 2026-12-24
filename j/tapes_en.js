@@ -502,5 +502,5 @@ PS.tapes = {
 00:00 room. fan. bed's made
 13:40 steps. not socks {steps .3}
 13:52 a thumb on the button
-14:00 you can hear the tape get taken out {vhs_eject .5}`, z: `rain on a windshield. radio. a boy: Dad, I counted me. a man: That's good, bud. the radio gets turned up`, zs: 'radio .16', ch: 1, j: `there was no mic in the truck.\n\ndad had the radio on in ours too, whenever there was something to say` }
+14:00 you can hear the tape get taken out {tape_btn .5}`, z: `rain on a windshield. radio. a boy: Dad, I counted me. a man: That's good, bud. the radio gets turned up`, zs: 'radio .16', ch: 1, j: `there was no mic in the truck.\n\ndad had the radio on in ours too, whenever there was something to say` }
 };

@@ -37,8 +37,8 @@ PS.init.home2 = function (sc) {
   function at0() { var t = ch.currentTime || 0, i = SHOW.length - 1; while (i > 0 && SHOW[i] > t + .05) i--; return i; }
   var ns = null;
   function tune(hand) {
-    if (ns) { ns.stop(); ns = null; } else if (hand && PS.nosigNow()) { sfx('chan', { vol: .22, dur: .6 }); ch.pause(); ns = PS.nosig(sc, .28); ns.v.id = 'h-ns'; ns.v.style.cssText = 'position:absolute;left:5px;top:6px;width:119px;height:102px;object-fit:fill;background:#0202f4'; scr.insertBefore(ns.v, sn0); osd.textContent = ''; noise(380); return; }
-    var five = dep >= 3 && !calm && hand && ++odd === 3; if (hand) sfx(five ? 'static' : 'chan', { vol: .22, dur: .6 });
+    if (ns) { ns.stop(); ns = null; } else if (hand && PS.nosigNow()) { sfx('chan', { vol: .13, dur: .3 }); ch.pause(); ns = PS.nosig(sc, .28); ns.v.id = 'h-ns'; ns.v.style.cssText = 'position:absolute;left:5px;top:6px;width:119px;height:102px;object-fit:fill;background:#0202f4'; scr.insertBefore(ns.v, sn0); osd.textContent = ''; noise(380); return; }
+    var five = dep >= 3 && !calm && hand && ++odd === 3; if (hand) sfx(five ? 'static' : 'chan', { vol: .13, dur: .3 });
     if (five) { var im = PS.el('img', 'position:absolute;left:5px;top:6px;width:119px;height:102px'); im.src = ROOT + 'img/s/blink/av_standby.gif'; osd.textContent = 5; ch.pause(); noise(900, function () { scr.insertBefore(im, osd); sc.to(function () { im.remove(); osd.textContent = ''; noise(420); play(); }, 2600); }); return; }
     var n = (at0() + 1) % SHOW.length; try { ch.currentTime = SHOW[n]; } catch (e) {} osd.textContent = CH[n]; noise(380); play(); sc.to(function () { osd.textContent = ''; }, 1500);
   }

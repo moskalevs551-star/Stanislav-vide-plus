@@ -3,27 +3,27 @@
 (function () {
 'use strict';
 var T = PS.t;
-/* v: what is on the tape, s: sounds [name, volume, more], c: subtitles [second, text], max: seconds before the vcr eats it */
+/* v: what is on the tape, c: subtitles [second, text], max: seconds before the vcr eats it */
 var V = {
-  bagel: { v: ['bagel'], s: [['hum', .16, { loop: true, rate: 2.1 }], ['dogs', .4, { delay: 1 }], ['dogs', .4, { delay: 7, rate: 1.06 }]] },
-  sleep: { v: ['sleep'], t: 15126, s: [['clock', .12, { loop: true }]] },
+  bagel: { v: ['bagel'] },
+  sleep: { v: ['sleep'], t: 15126 },
   halo: { v: [], blue: T('HALO\nLEGENDARY\nFINALE!!!\n(song goes here)', 'HALO\nЛЕГЕНДА\nФИНАЛ!!!\n(тут будет песня)') },
-  hockey: { v: ['hockey'], s: [['glass', .4, { delay: 3.3 }]], c: [[1, T('(kevin: GO)', '(кевин: ДАВАЙ)')], [3.4, T('(window)', '(окно)')], [5, T('(DAD: KEVIN.)', '(ПАПА: КЕВИН.)')]] },
-  cart: { v: ['bars'], s: [['beep', .05, { loop: true }]] },
-  volcano: { v: ['volcano'], s: [['crowd', .16, { loop: true }]] },
-  cedar: { v: ['cedar'], s: [['train', .2, {}], ['cheer', .16, { delay: 2 }]] },
-  snow: { v: ['snow'], s: [['wind', .22, { loop: true }]] },
-  lake: { v: ['lake'], t: 4702, s: [['crick', .2, { loop: true }]], c: [[4, T('(dad: hon?)', '(папа: слушай)')], [9, T('(dad: wheres the camera)', '(папа: а где камера)')], [14, T('(mom: what camera)', '(мама: какая камера)')]] },
-  july: { v: ['july'], s: [['boom', .25, { delay: .6 }], ['boom', .2, { delay: 3.1, rate: 1.2 }], ['cheer', .16, { delay: 3.6 }]], c: [[3, T('(tyler: WATCH THIS)', '(тайлер: СМОТРИТЕ)')]] },
+  hockey: { v: ['hockey'], c: [[1, T('(kevin: GO)', '(кевин: ДАВАЙ)')], [3.4, T('(window)', '(окно)')], [5, T('(DAD: KEVIN.)', '(ПАПА: КЕВИН.)')]] },
+  cart: { v: ['bars'] },
+  volcano: { v: ['volcano'] },
+  cedar: { v: ['cedar'] },
+  snow: { v: ['snow'] },
+  lake: { v: ['lake'], t: 4702, c: [[4, T('(dad: hon?)', '(папа: слушай)')], [9, T('(dad: wheres the camera)', '(папа: а где камера)')], [14, T('(mom: what camera)', '(мама: какая камера)')]] },
+  july: { v: ['july'], c: [[3, T('(tyler: WATCH THIS)', '(тайлер: СМОТРИТЕ)')]] },
   guitar: { v: ['guitar'], max: 6 },
-  hallo: { v: ['hallo'], s: [['crick', .16, { loop: true }]] },
-  dark: { v: ['dark'], s: [['crick', .16, { loop: true }]] },
-  porch: { v: ['porch'], t: 1310, s: [['scrape', .16, { rate: 1.7, delay: 1.2 }], ['scrape', .16, { rate: 1.8, delay: 3 }], ['scrape', .16, { rate: 1.6, delay: 9 }]], c: [[1, T('(saw)', '(пила)')], [5, T('(mom laughing)', '(мама смеётся)')], [8.5, T('(saw)', '(пила)')], [12, T('(dad: its not funny)', '(папа: не смешно)')], [15, T('(mom laughing)', '(мама смеётся)')], [18, T('(dad laughing)', '(папа смеётся)')]] },
-  hawks: { v: ['hawks', 'sp_santa', 'sp_chef', 'sp_portal'], first: 4.4, s: [['crowd', .2, { dur: 4 }]] },
+  hallo: { v: ['hallo'] },
+  dark: { v: ['dark'] },
+  porch: { v: ['porch'], t: 1310, c: [[1, T('(saw)', '(пила)')], [5, T('(mom laughing)', '(мама смеётся)')], [8.5, T('(saw)', '(пила)')], [12, T('(dad: its not funny)', '(папа: не смешно)')], [15, T('(mom laughing)', '(мама смеётся)')], [18, T('(dad laughing)', '(папа смеётся)')]] },
+  hawks: { v: ['hawks', 'sp_santa', 'sp_chef', 'sp_portal'], first: 4.4 },
   sp1: { v: ['sp_alien', 'sp_ring', 'sp_belt', 'sp_car', 'sp_beast'] },
   sp2: { v: ['sp_rooms', 'sp_wheel', 'sp_corn', 'sp_signs', 'sp_kennys'] },
-  blank: { v: ['blank1'], s: [['hum', .1, { loop: true, low: 400 }]] },
-  old: { v: ['old'], s: [['hum', .12, { loop: true, low: 300 }]] }
+  blank: { v: ['blank1'] },
+  old: { v: ['old'] }
 };
 /* what the antenna gets. 4 is always south park. we dont have cable */
 var SP = ['sp_rooms', 'sp_alien', 'sp_santa', 'sp_car', 'sp_corn', 'sp_ring', 'sp_wheel', 'sp_chef', 'sp_signs', 'sp_belt', 'sp_portal', 'sp_beast', 'sp_kennys'];
@@ -61,7 +61,7 @@ PS.init.videos_x = function (sc) {
   function light() { $$('.vdc').forEach(function (c) { c.style.display = 'none'; }); $('#vc_0').style.display = 'none'; var c = $('#vc_' + (st.tape || '0')); if (c) c.style.display = 'block'; $$('.lgl a').forEach(function (a) { a.className = a.getAttribute('data-k') === st.tape ? 'on' : ''; }); tick.textContent = st.tape ? alt(st.tape) : T('NO TAPE. TAKE ONE', 'ПУСТО. БЕРИ КАССЕТУ'); }
   function alt(k) { var a = $('.vds a[data-k="' + k + '"] img'); return a && k !== 'old' ? a.alt : 'ROSH TAPES'; }
   function tune(c, hand) {
-    if (!st.on) return power(true); hush(); st.ch = c; st.m = 'play'; A.sfx('chan', { vol: .32 });
+    if (!st.on) return power(true); hush(); st.ch = c; st.m = 'play'; A.sfx('chan', { vol: .15, dur: .3 });
     if (hand && c !== 3 && PS.nosigNow()) { blueOn(0); clip(null); fuzz(260); var ns = PS.nosig(sc, .34); ns.v.id = 'h-ns'; ns.v.style.cssText = 'position:absolute;left:0;top:0;width:276px;height:218px;object-fit:fill;background:#0202f4'; v.parentNode.insertBefore(ns.v, v.nextSibling); snd.push(ns); later(function () { show(snow, 0); }, 280); osd(); o2.textContent = ''; return; }
     if (c === 3) return deck(); var l = CH[c]; if (l) run(l, c === 4 ? PS.ri(0, 20) : 0); else { blueOn(0); clip(null); fuzz(200); }
     osd(); name(); PS.status(c === 5 ? T('channel 5 is not on any more', 'пятого канала больше нет') : T('channel ', 'канал ') + c);
@@ -72,7 +72,6 @@ PS.init.videos_x = function (sc) {
     st.ch = 3; osd(); name(); if (!st.tape) { clip(null); show(snow, 0); blueOn(1, T('NO TAPE', 'НЕТ КАССЕТЫ')); return; }
     var t = V[st.tape]; if (st.m === 'stop') { clip(null); show(snow, 0); blueOn(1); return; }
     if (t.v.length) run(t.v, 0); else { clip(null); show(snow, 0); blueOn(1, t.blue); }
-    (t.s || []).forEach(function (s) { var o = { vol: s[1] }; for (var k in s[2]) o[k] = s[2][k]; snd.push(A.sfx(s[0], o)); });
     (t.c || []).forEach(function (c) { later(function () { cap.textContent = c[1]; later(function () { cap.textContent = ''; }, 2400); }, c[0] * 1000 + 600); });
     if (t.max) later(jam, t.max * 1000);
     if (st.tape === 'blank') { var n = Math.min(3, (S.flags.vdblank || 0) + 1); PS.flag('vdblank', n); t.v = ['blank' + n]; run(t.v, 0); if (n === 3 && D >= 2) later(function () { clip(null); show(snow, 0); blueOn(0); A.sfx('tape_btn', { vol: .3 }); later(function () { eject(); }, 1800); }, 21e3); }
@@ -104,7 +103,7 @@ PS.init.videos_x = function (sc) {
   function feed(a, im, go) {
     var slot = $('#vdslot'); if (still || phone()) { a.className = 'gone'; sc.to(go, 200); return; }
     var pg = $('.vdwall'), z = PS.z, R = pg.getBoundingClientRect(), r = im.getBoundingClientRect(), s = tv.getBoundingClientRect(), x0 = (r.left - R.left) / z, y0 = (r.top - R.top) / z, x1 = (s.left - R.left) / z + 100, y1 = (s.top - R.top) / z + 335, c = im.cloneNode(), n = 0, N = 8;
-    c.style.cssText = 'position:absolute;z-index:20;left:' + x0 + 'px;top:' + y0 + 'px;outline:1px solid #000'; pg.appendChild(c); sc.add(function () { c.remove(); }); a.className = 'gone'; show(slot, 1); A.sfx('clamp', { vol: .15 });
+    c.style.cssText = 'position:absolute;z-index:20;left:' + x0 + 'px;top:' + y0 + 'px;outline:1px solid #000'; pg.appendChild(c); sc.add(function () { c.remove(); }); a.className = 'gone'; show(slot, 1); A.sfx('click', { vol: .25 });
     var id = sc.iv(function () {
       n++; if (n <= N) { var k = n / N; c.style.left = Math.round(x0 + (x1 - x0) * k) + 'px'; c.style.top = Math.round(y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * 26) + 'px'; c.style.width = Math.round(166 + 60 * k) + 'px'; return; }
       var g = n - N; if (g < 5) { c.style.width = 226 - g * 9 + 'px'; c.style.left = x1 + g * 4.5 + 'px'; c.style.height = 29 - g * 2 + 'px'; c.style.top = y1 + g + 'px'; c.style.filter = 'brightness(' + (1 - g * .22) + ')'; return; }
@@ -121,11 +120,11 @@ PS.init.videos_x = function (sc) {
     stop: function () { if (!st.on) return; if (!st.tape) { A.sfx('click', { vol: .3 }); tune(3); return; } if (st.m === 'stop') { eject(); return; } hush(); st.m = 'stop'; A.sfx('tape_btn', { vol: .3 }); deck(); PS.status(T('press it again and the tape comes out', 'нажми ещё раз, кассета выйдет')); },
     rew: function () { spin('rew'); }, ff: function () { spin('ff'); },
     rec: function () { if (!st.on) return; if (st.ch !== 3) tune(3); st.m = 'rec'; A.sfx('click', { vol: .4 }); osd(); PS.status(T('ryan broke the tab off. nobody tapes over the dog', 'рай отломал язычок. собаку никто не затрёт')); sc.to(function () { if (st.m === 'rec') { st.m = 'play'; osd(); } }, 2600); },
-    slot: function () { A.sfx('clamp', { vol: .15 }); if (st.tape) eject(); else PS.status(T('its empty. take one off the shelf', 'пусто. возьми с полки')); },
+    slot: function () { A.sfx('click', { vol: .25 }); if (st.tape) eject(); else PS.status(T('its empty. take one off the shelf', 'пусто. возьми с полки')); },
     hit: function () { hits++; A.sfx('knock', { vol: .3 }); scr.style.left = '45px'; sc.to(function () { scr.style.left = '42px'; }, 50); sc.to(function () { scr.style.left = '43px'; }, 100); if (st.on && st.q && st.cur) run(st.q, st.i + 1); PS.status([T('only dad gets to do that', 'так можно только папе'), T('ok thats enough', 'ну хватит'), T('rule 7!!', 'правило 7!!')][Math.min(2, hits - 1)]); }
   };
   $$('#vdtv area').forEach(function (a) { sc.on(a, 'click', function (e) { e.preventDefault(); (KEY[a.getAttribute('data-b')] || function () {})(); }); });
-  sc.on(scr, 'click', function () { if (!st.on) power(true); else if (st.q && st.cur && st.q.length > 1) { A.sfx('chan', { vol: .25 }); run(st.q, st.i + 1); } else KEY.up(); });
+  sc.on(scr, 'click', function () { if (!st.on) power(true); else if (st.q && st.cur && st.q.length > 1) { A.sfx('chan', { vol: .15, dur: .3 }); run(st.q, st.i + 1); } else KEY.up(); });
   sc.iv(function () {
     if (document.hidden || !st.on) return;
     if (st.ch === 3 && st.tape) {
@@ -174,8 +173,8 @@ PS.init.videos_x = function (sc) {
   /* ---- shelf ---- */
   if (S.flags.t412 || S.flags.tape412) { $('#vdsee').style.display = 'block'; if (!phone()) $('#vddino').style.bottom = '290px'; }
   if (D >= 3) ['snow', 'july'].forEach(function (k) { var a = spine(k); $('img', a).src = LNG + 's_old1.jpg'; a.setAttribute('data-k', 'old'); });
-  sc.on($('#vdlowi'), 'click', function () { A.sfx('creak', { vol: .2 }); PS.status(T('its stuck. its always been stuck', 'заело. его всегда заедало')); });
-  ['#vdbowl', '#vdsock', '#vdtp', '#vdrew', '#vdrem', '#vdrent'].forEach(function (q) { var e = $(q); if (e) sc.on(e, 'click', function () { A.sfx(q === '#vdbowl' ? 'eat' : q === '#vdrew' ? 'rew' : 'clamp', { vol: .18, dur: 1.6 }); PS.status(e.title); }); });
+  sc.on($('#vdlowi'), 'click', function () { A.sfx('click', { vol: .25 }); PS.status(T('its stuck. its always been stuck', 'заело. его всегда заедало')); });
+  ['#vdbowl', '#vdsock', '#vdtp', '#vdrew', '#vdrem', '#vdrent'].forEach(function (q) { var e = $(q); if (e) sc.on(e, 'click', function () { A.sfx(q === '#vdbowl' ? 'eat' : 'click', { vol: .18, dur: 1.6 }); PS.status(e.title); }); });
   sc.on($('#vdtop'), 'click', function (e) { e.preventDefault(); window.scrollTo(0, 0); });
   st.i = PS.ri(0, SP.length - 1); light(); run(SP, st.i); osd(); name();
 };

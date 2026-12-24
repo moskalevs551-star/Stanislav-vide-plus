@@ -3,7 +3,7 @@
 'use strict';
 var PS = window.PS, S = PS.S, A = PS.au, FX = PS.fx, $ = PS.$, pick = PS.pick, rand = PS.rand;
 function ev(id, d, w, max, on, run) { PS.events.push({ id: id, d: d, w: w, max: max, kind: 't', on: on, run: run }); }
-var any = function () { return true; }, side = function () { return pick([-.9, .9]); };
+var any = function (p) { return !/^(tape|videos|tv$)/.test(p && p.name || ''); }   /* у телевизора и кассет своих шагов и дверей не слышно */, side = function () { return pick([-.9, .9]); };
 
 ev('n-train', 1, 3, 2, any, function () { A.duck(.35, 16000); A.sfx('train', { vol: .22, low: 1400, pan: side(), dur: 15 }); });
 ev('n-handle', 2, 5, 2, any, function (sc) { A.duck(.08, 9000); A.sfx('handle', { vol: .5, pan: side(), low: 3000 }); sc.to(function () { PS.status(PS.t('not locked', 'не заперто')); }, 5200); });

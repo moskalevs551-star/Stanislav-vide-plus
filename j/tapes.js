@@ -110,10 +110,10 @@ PS.init.tape = function (sc) {
     if (st.m === 'play') st.pos += d;
     else if (st.m === 'ff' || st.m === 'rew') { if (!st.fix) st.rate = Math.min(210, st.rate * (1 + d * 1.1)); st.pos += d * st.rate * (st.m === 'ff' ? 1 : -1); if (st.to != null && (st.m === 'ff' ? st.pos >= st.to : st.pos <= st.to)) { st.pos = st.to; st.to = null; st.fix = 0; go('play'); } else if (st.m === 'ff' && st.pos >= dur - 6) { st.pos = dur - 6; go('stop'); } else if (st.m === 'rew' && st.pos <= 0) { if (n === 5 && !S.flags.tp5 && !S.flags.calm) { below(); return; } st.pos = 0; A.sfx('tape_btn', { vol: .24 }); go('stop'); } }
     if (st.m === 'play') {
-      L.forEach(function (l) { if (l.t > a && l.t <= st.pos) l.f.forEach(function (f) { if (l.t < dur || n === 412) A.sfx(f[0], { vol: +f[1] || .3, dur: +f[2] || 7, low: /^c_|^radio/.test(f[0]) ? 1500 : 5200 }); }); });
+      L.forEach(function (l) { if (l.t > a && l.t <= st.pos) l.f.forEach(function (f) { if ((l.t < dur || n === 412) && !/creak|door|scrape|^chair/.test(f[0])) A.sfx(f[0], { vol: +f[1] || .3, dur: +f[2] || 7, low: /^c_|^radio/.test(f[0]) ? 1500 : 5200 }); }); });
       if (a < dur && st.pos >= dur) { if (!tail) A.sfx('static', { vol: .05, dur: .5 }); }
-      if (tail && a < dur + 40 && st.pos >= dur + 40) { if (t.zs) { var z = t.zs.split(' '); A.sfx(z[0], { vol: +z[1], dur: +z[2] || 11, low: 2600 }); } A.ambient('wind_under_door', .06, .4); tail_(); }
-      if (st.pos >= dur + (tail || 9)) { st.pos = dur + tail; A.ambient('wind_under_door', 0, .2); if (n === 412) { hush(); st.m = 'load'; tube.mode = 'blue'; tube.osd = ''; A.sfx('tape_btn', { vol: .3 }); clk('     ', '', 0); return; } go('stop'); sc.to(function () { if (st.m === 'stop') go('rew'); }, 2600); }
+      if (tail && a < dur + 40 && st.pos >= dur + 40) { if (t.zs) { var z = t.zs.split(' '); A.sfx(z[0], { vol: +z[1], dur: +z[2] || 11, low: 2600 }); } tail_(); }
+      if (st.pos >= dur + (tail || 9)) { st.pos = dur + tail; if (n === 412) { hush(); st.m = 'load'; tube.mode = 'blue'; tube.osd = ''; A.sfx('tape_btn', { vol: .3 }); clk('     ', '', 0); return; } go('stop'); sc.to(function () { if (st.m === 'stop') go('rew'); }, 2600); }
     }
     if (st.m === 'play' || tube.cue) { var p = st.pos, k = at_(p); tube.lum = 1; if (p >= dur) { k = 'black'; tube.sn = .05; if (tail && p >= dur + 40) { k = 'door'; tube.lum = .16; tube.sn = .2; } } else tube.sn = k === 'black' ? .06 : .1; tube.pic = k; }
     if (n === 187) { var dk = st.m === 'play' && st.pos >= 2470 && st.pos < 2510 ? 1 : 0; if (dk !== off40) { off40 = dk; pap.style.visibility = $('#tpnav').style.visibility = dk ? 'hidden' : ''; } }
@@ -150,7 +150,7 @@ function visit(sc) {
   tube.pic = 'chair'; tube.mode = 'blue'; pic('chair'); A.sfx('tape_in', { vol: .3 }); sc.to(function () { tube.mode = 'play'; tube.osd = ''; tube.roll = 9; add(now(), V + T('puts this one on', 'ставит эту')); }, 2600);
   sc.to(function () { add(now(), T('the chair is turned around. it faces the camera now', 'стул развёрнут. теперь он лицом к камере')); }, 9000);
   sc.to(function () { add(now(), T('[D], off: is it on', '[Д], не в кадре: он включён')); }, 41000); sc.to(function () { add(now(), T('[male, polite], off: It is.  Let them read', '[мужской, вежливый], не в кадре: Включён.  Не мешайте читать')); }, 44000);
-  function act(s) { var q = Date.now() - busy; busy = Date.now(); if (quiet) { quiet = 0; add(now(), T('chair', 'стул')); A.sfx('chair_creak_vintage', { vol: .16, dur: 2.2, low: 2400 }); } else if (s && q > 3500) add(now(), s); }
+  function act(s) { var q = Date.now() - busy; busy = Date.now(); if (quiet) { quiet = 0; add(now(), T('chair', 'стул'));  } else if (s && q > 3500) add(now(), s); }
   sc.on(window, 'pointermove', function () { act(); }); sc.on(window, 'scroll', function () { act(V + T('leans in', 'наклоняется ближе')); }); sc.on(window, 'keydown', function () { act(V + T('touches the keys', 'трогает клавиши')); });
   sc.on(document, 'visibilitychange', function () { if (document.hidden) add(now(), V + T('gets up', 'встаёт')); else { quiet = 0; busy = Date.now(); add(now(), V + T('sits back down', 'садится обратно')); } });
   sc.iv(function () { $('#vlen').textContent = hms(now()); clk(hms(now()), '', 1); var q = Math.floor((Date.now() - busy) / 1000); if (!document.hidden && q === 14) { quiet = 1; add(now(), V + T('is quiet', 'молчит')); } if (!document.hidden && q === 75) add(now(), V + T('is quiet, 1 min', 'молчит, 1 мин')); }, 1000); clk(hms(now()), '', 1);

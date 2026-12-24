@@ -113,7 +113,7 @@ PS.init.tv2 = function (sc) {
       [5, function (t) { pic('m_door', 1.5 + t * .25, 90 + t * 40, 10); }, function () { snd.forEach(function (h) { h.stop(); }); snd = []; }],
       [4, function (t) { bg('#000'); if (t > .5 && !S.flags.calm) pic('m_face', 1.05 + Math.min(1, (t - .5) * 5) * .35 + rand(-.012, .012), rand(-5, 5), 10 + rand(-5, 5)); }, function () { if (!S.flags.calm) sc.to(function () { if (ch !== 12 || !on) return; big(); s('jump3', { vol: .8 }); s('sting2', { vol: .75 }); }, 480); }],
       [9, function (t) { bg('#000'); if (t > 2) txt(T('THE END', 'КОНЕЦ'), 200, 150, 32, '#eee', 'center', 'Tms24,"Times New Roman",serif'); if (t > 5) txt(T('made for schools', 'фильм для школ'), 200, 184, 14, '#888'); }, function () { snd.forEach(function (h) { h.stop(); }); snd = []; sc.to(function () { if (ch === 12) s('project', { vol: .16, loop: true, low: 2600 }); }, 1800); }]] },
-    13: { bed: ['static', .1], snow: .62, L: [
+    13: { bed: null, snow: .62, L: [
       [12, function (t) { pic('t2', 1); low(T('NIGHTLIFE', 'НОЧНАЯ ЖИЗНЬ'), T('closed', 'закрыто'), '#0f5a3a'); }],
       [11, function (t) { pic('t1', 1); low(T('THIS IS OURS', 'ЭТО НАШЕ'), T('not that one', 'только не это'), '#0f5a3a'); }],
       [10, function (t) { pic('mart', 1.2); low(T('COME SEE US', 'ЖДЁМ ВАС'), T('we have the light on', 'у нас горит лампа'), '#0f5a3a'); }],
@@ -151,18 +151,18 @@ PS.init.tv2 = function (sc) {
   function big() { document.documentElement.style.overflowX = 'hidden'; sc.to(function () { document.documentElement.style.overflowX = ''; }, 1100); c.style.transform = 'scale(1.0)'; c.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.5)' }, { transform: 'scale(1.42)' }], { duration: 900, easing: 'ease-out' }); c.style.position = 'relative'; c.style.zIndex = 9; sc.to(function () { c.style.zIndex = ''; }, 1000); }
 
   function bed(n) { var p = P[n]; if (p && p.bed) s(p.bed[0], { vol: p.bed[1], loop: true, low: n === 6 ? 1500 : 3400 }); }
-  function hush() { snd.forEach(function (h) { h.stop(); }); snd = []; cap = null; }
+  function hush() { snd.forEach(function (h) { h.stop(.03); }); snd = []; cap = null; }
   function label(n) { $('#tvc').textContent = pad(n, n > 99 ? 3 : 2); }
   function tune(n) {
-    if (!on) power(1); hush(); ch = n; hz = 1; red = 0; shot = -1; st = -1; tuned = performance.now(); label(n); A.sfx('chan', { vol: .3, dur: .35 });
+    if (!on) power(1); hush(); ch = n; hz = 1; red = 0; shot = -1; st = -1; tuned = performance.now(); label(n); A.sfx('chan', { vol: .15, dur: .3 });
     if (n === NS) { $('#tvc').textContent = '--'; nv = PS.nosig(sc, .34); snd.push(nv); T0[n] = tuned; return; }
     if (n === 666) { s('hum', { vol: .3, loop: true, rate: .6 }); T0[666] = tuned; return; }
-    if (!P[n]) { s('static', { vol: .12, loop: true }); T0[n] = tuned; return; }
+    if (!P[n]) { T0[n] = tuned; return; }
     if (!T0[n] || P[n].own) T0[n] = tuned; bed(n);
     P[n].L.forEach(function (l) { try { l[1](0); } catch (e) {} });
   }
   function power(v) { on = v; if (!v) { hush(); A.sfx('tvoff', { vol: .4 }); $('#tvc').textContent = '--'; tuned = performance.now(); } }
-  function step1(d) { if (ch !== NS && PS.nosigNow()) { nb = ch; return tune(NS); } if (ch === NS) ch = nb; var a = [2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13], i = a.indexOf(ch); if (ch === 5) i = d > 0 ? 2 : 3; if (i < 0) i = d > 0 ? -1 : a.length; var was = ch, n = a[(i + d + a.length) % a.length]; if ((was === 4 && n === 6) || (was === 6 && n === 4)) { hush(); label(5); bump = performance.now() + 230; A.sfx('chan', { vol: .3, dur: .35 }); sc.to(function () { tune(n); }, 230); } else tune(n); }
+  function step1(d) { if (ch !== NS && PS.nosigNow()) { nb = ch; return tune(NS); } if (ch === NS) ch = nb; var a = [2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13], i = a.indexOf(ch); if (ch === 5) i = d > 0 ? 2 : 3; if (i < 0) i = d > 0 ? -1 : a.length; var was = ch, n = a[(i + d + a.length) % a.length]; if ((was === 4 && n === 6) || (was === 6 && n === 4)) { hush(); label(5); bump = performance.now() + 230; A.sfx('chan', { vol: .15, dur: .3 }); sc.to(function () { tune(n); }, 230); } else tune(n); }
   function key(k) { if (typed.length > 2) typed = ''; typed += k; $('#tvc').textContent = typed; clearTimeout(th); if (typed.length >= 3) { tune(+typed); typed = ''; } else th = sc.to(function () { tune(+typed); typed = ''; }, 1300); }
   $$('.tvset [data-c]').forEach(function (b) { b.onclick = function () { step1(b.dataset.c === 'up' ? 1 : -1); }; });
   $$('.tvset [data-k]').forEach(function (b) { b.onclick = function () { A.sfx('click', { vol: .2 }); key(b.dataset.k); }; });

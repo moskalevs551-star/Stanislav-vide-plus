@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 var PS = window.PS = { init: {}, rnd: Math.random };
-var ROOT = PS.root = document.currentScript.src.replace(/j\/core\.js.*$/, '');
+var ROOT = PS.root = document.currentScript.src.replace(/j\/core\.js.*$/, ''), VER = (/\?v=\w+/.exec(document.currentScript.src) || [''])[0];
 /* два языка: PS.t('hello', 'привет'). страницы лежат в PS.lr, картинки и звуки в PS.root */
 PS.ru = document.documentElement.lang === 'ru'; PS.lang = PS.ru ? 'ru' : 'en'; PS.lr = ROOT + (PS.ru ? 'ru/' : '');
 PS.t = function (en, ru) { return PS.ru ? ru : en; };
@@ -142,9 +142,12 @@ PS.nosig = function (sc, vol) {
   if (A.ctx) try { var g = A.ctx.createGain(); g.gain.value = vol; v.volume = 1; A.ctx.createMediaElementSource(v).connect(g); g.connect(A.fx); } catch (e) {}
   v.play().catch(function () { v.muted = true; v.play().catch(function () {}); }); sc.add(h.stop); return h;
 };
+/* щелчок канала и кассеты только один сразу: новый глушит прежний, не накладываются (заказчик, 24.12) */
+var ONE = { chan: 'tv', tvoff: 'tv', crton: 'tv', crtoff: 'tv', tape_in: 'vcr', tape_btn: 'vcr', click: 'click' }, now1 = {};
 A.sfx = function (n, o) {
   o = o || {}; if (!A.ctx) return { stop: function () {} };
-  var h = { stop: function () { h.dead = 1; if (h.s) { try { ramp(h.g.gain, 0, .12); h.s.stop(A.ctx.currentTime + .15); } catch (e) {} } } };
+  var h = { stop: function (q) { h.dead = 1; q = q > 0 ? q : .12; if (h.s) { try { ramp(h.g.gain, 0, q); h.s.stop(A.ctx.currentTime + q + .03); } catch (e) {} } } };
+  if (ONE[n] && !o.loop) { if (now1[ONE[n]]) now1[ONE[n]].stop(.02); now1[ONE[n]] = h; }
   A.load(n).then(function (b) {
     if (h.dead) return; var c = A.ctx, s = c.createBufferSource(), g = c.createGain(), last = g; s.buffer = b; s.playbackRate.value = o.rate || 1; s.loop = !!o.loop; g.gain.value = o.vol == null ? .6 : o.vol;
     s.connect(g); if (c.createStereoPanner && o.pan) { var p = c.createStereoPanner(); p.pan.value = o.pan; g.connect(p); last = p; }
@@ -195,6 +198,7 @@ PS.go = function (url, push, y) {
   if (busy) return; busy = true; PS.status(T('Opening page ', 'Открывается страница ') + url.replace(PS.lr, 'http://roshtapes.com/') + '...'); document.documentElement.style.cursor = 'progress';
   var u = url.split('#');
   fetch(u[0], { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : fetch(PS.lr + '404.html').then(function (q) { return q.text(); }); }).then(function (h) {
+    var nv = (/core\.js(\?v=\w+)/.exec(h) || [])[1]; if (nv && nv !== VER) { location.href = url; return; }   /* сайт обновился, пока вкладка была открыта */
     var d = new DOMParser().parseFromString(h, 'text/html'), np = d.getElementById('page'); if (!np) throw 0;
     return styles(d, url).then(function (dress) {
     if (push !== false) try { history.replaceState(Object.assign({}, history.state, { y: scrollY }), ''); } catch (e) {}
@@ -250,7 +254,7 @@ function common() {
   var p = PS.$('#poll'); if (p) { PS.$('button', p).onclick = function () { var v = PS.$('input:checked', p); if (!v) { PS.win({ title: T('Poll', 'Опрос'), body: T('Pick an answer first.', 'Сначала выберите вариант.'), icon: 'info' }); return; } PS.flag('poll', v.value); PS.go(PS.lr + 'poll.html'); }; }
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {} else if (PS.slow) PS.slow(sc); else PS.$$('#page img').forEach(function (i) { if (i.id !== 'banner' && i.height > 58 && i.width > 58) PS.load56(i, PS.rand(120, S.n < 4 ? 1100 : 480), 10); });
 }
-PS.need = function (list) { return Promise.all((list || '').split(/\s+/).filter(Boolean).map(function (f) { if (f === 'corpus') f = 'corpus_' + PS.lang; var id = 'js-' + f; if (document.getElementById(id)) return document.getElementById(id).ok; var s = document.createElement('script'); s.id = id; s.src = ROOT + 'j/' + f + '.js'; s.ok = new Promise(function (r) { s.onload = s.onerror = r; }); document.head.appendChild(s); return s.ok; })); };
+PS.need = function (list) { return Promise.all((list || '').split(/\s+/).filter(Boolean).map(function (f) { if (f === 'corpus') f = 'corpus_' + PS.lang; var id = 'js-' + f; if (document.getElementById(id)) return document.getElementById(id).ok; var s = document.createElement('script'); s.id = id; s.src = ROOT + 'j/' + f + '.js' + VER; s.ok = new Promise(function (r) { s.onload = s.onerror = r; }); document.head.appendChild(s); return s.ok; })); };
 
 /* music stops by itself sometimes?? not in my code. only on some computers. TODO find out */
 function hushed(p) {
