@@ -1,8 +1,19 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
-<html>
+<!-- if the room looks empty it isn't loading, it's empty. ryan -->
+<html lang="en">
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<title>Чат</title>
+<title>Chat</title>
+<script>(function(){if(/bot|crawl|spider|preview|facebookext/i.test(navigator.userAgent))return;var w,q=/[?&]lang=(en|ru)/.exec(location.search);try{if(q)localStorage.setItem('roshlang',q[1]);w=localStorage.getItem('roshlang')}catch(e){}w=w||(/^(ru|uk|be|kk)/i.test(navigator.language||'')?'ru':'en');if(w!=='en')location.replace('ru/chat.html'+location.search.replace(/([?&])lang=..&?/,'$1').replace(/[?&]$/,'')+location.hash)})()</script>
+<link rel="canonical" href="https://roshtapes.com/chat">
+<link rel="alternate" hreflang="en" href="https://roshtapes.com/chat">
+<link rel="alternate" hreflang="ru" href="https://roshtapes.com/ru/chat">
+<meta property="og:site_name" content="RoshTapes">
+<meta property="og:title" content="Chat">
+<meta property="og:description" content="Danny and Ryan&#x27;s homepage: a beagle named Bagel, a box of VHS tapes and 24 buttons. RoshTapes, a fictional horror story.">
+<meta property="og:image" content="https://roshtapes.com/img/og.jpg">
+<meta property="og:url" content="https://roshtapes.com/chat">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>if(Math.min(screen.width,screen.height)>599)document.getElementsByName("viewport")[0].content="width=800"</script>
 <meta name="author" content="RoshTapes &amp; static86">
@@ -10,64 +21,124 @@
 <link rel="shortcut icon" href="img/fav.gif">
 <link rel="stylesheet" type="text/css" href="c/site.css">
 <script src="j/core.js" defer></script>
+<script src="j/net.js" defer></script>
 <script src="j/fx.js" defer></script>
+<script src="j/every.js" defer></script>
+<script src="j/scares.js" defer></script>
 <script src="j/events.js" defer></script>
+<script src="j/eggs.js" defer></script>
 <script src="j/base.js" defer></script>
+<script src="j/aim.js" defer></script>
+<script src="j/first.js" defer></script>
 <script src="j/noise.js" defer></script>
 <script src="j/yo.js" defer></script>
 </head>
-<body class="t-main" data-page="chat" data-zone="0" data-music="" data-amb="pcfan:.22" data-init="chat" data-need="chat">
+<body class="t-main" data-page="chat" data-zone="0" data-music="" data-amb="pcfan:.18" data-init="chat" data-need="chat">
 <div id="page">
 <div class="wrap">
 <table width="780" cellpadding="0" cellspacing="0" border="0">
-<tr><td colspan="3" bgcolor="#000000" align="center"><a href="home.html"><img class="fw" src="img/banner.gif" width="740" height="112" alt="ROSHTAPES" id="banner"></a></td></tr>
-<tr><td colspan="3"><div class="tick"><marquee scrollamount="3" id="tick">*** ДОБРО ПОЖАЛОВАТЬ НА НАШ САЙТ *** НЕ ВОРУЙТЕ НАШ HTML (рай найдёт вас) *** HALO РУЛИТ *** ШКОЛА ОТСТОЙ *** GO HAWKS!! *** КОГДА УЖЕ ВЫЙДЕТ HALF-LIFE 2??? *** РАСПИШИТЕСЬ В ГОСТЕВОЙ *** СДЕЛАНО В БЛОКНОТЕ ***</marquee></div></td></tr>
+<tr><td colspan="3"><a href="home.html"><img class="fw" src="img/shell/head.gif" width="780" height="140" alt="ROSHTAPES" id="banner"></a></td></tr>
+<tr><td colspan="3"><div class="tick"><marquee scrollamount="3" id="tick">*** WELCOME TO OUR SITE *** DO NOT STEAL OUR HTML (ryan will find you) *** HALO RULES *** SCHOOL SUCKS *** GO HAWKS!! *** WHEN IS HALF-LIFE 2 COMING OUT??? *** SIGN THE GUESTBOOK *** MADE IN NOTEPAD ***</marquee></div></td></tr>
 <tr>
 <td class="col1" width="154">
-<div class="box mbox"><div class="h">М Е Н Ю</div><div class="b"><div class="menu"><a href="home.html"><img src="img/g/bul_red.gif" width="13" height="11" alt="*">ГЛАВНАЯ</a>
-<a href="blog/2003.html"><img src="img/g/bul_red.gif" width="13" height="11" alt="*">НОВОСТИ</a>
-<a href="danny.html"><img src="img/g/bul_star.gif" width="13" height="11" alt="*">ДЭННИ (это я)</a>
-<a href="ryan.html"><img src="img/g/bul_star.gif" width="13" height="11" alt="*">РАЙ (мой брат)</a>
-<a href="bagel.html"><img src="img/g/bul_star.gif" width="13" height="11" alt="*">БЕЙГЛ!!</a>
-<a href="photos.html"><img src="img/g/bul_red.gif" width="13" height="11" alt="*">ФОТКИ</a>
-<a href="games.html"><img src="img/g/bul_red.gif" width="13" height="11" alt="*">ИГРЫ</a>
-<a href="halflife.html" class=hot><img src="img/g/bul_red.gif" width="13" height="11" alt="*">HALF-LIFE</a>
-<a href="ourgames.html"><img src="img/g/bul_red.gif" width="13" height="11" alt="*">НАШИ ИГРЫ</a>
-<a href="southpark.html"><img src="img/g/bul_red.gif" width="13" height="11" alt="*">SOUTH PARK</a>
-<a href="music.html"><img src="img/g/bul_red.gif" width="13" height="11" alt="*">МУЗЫКА</a>
-<a href="videos.html"><img src="img/g/bul_red.gif" width="13" height="11" alt="*">ВИДОСЫ</a>
-<a href="jokes.html"><img src="img/g/bul_red.gif" width="13" height="11" alt="*">ПРИКОЛЫ</a>
-<a href="freddys.html"><img src="img/g/bul_red.gif" width="13" height="11" alt="*">У ФРЕДДИ</a>
-<a href="forum/index.html"><img src="img/g/bul_red.gif" width="13" height="11" alt="*">ФОРУМ</a>
-<a href="chat.html"><img src="img/g/bul_red.gif" width="13" height="11" alt="*">ЧАТ</a>
-<a href="guestbook.html"><img src="img/g/bul_red.gif" width="13" height="11" alt="*">ГОСТЕВАЯ</a>
-<a href="links.html"><img src="img/g/bul_red.gif" width="13" height="11" alt="*">ССЫЛКИ</a>
-<a href="downloads.html"><img src="img/g/bul_red.gif" width="13" height="11" alt="*">СКАЧАТЬ</a>
-<a href="search.html"><img src="img/g/bul_red.gif" width="13" height="11" alt="*">ПОИСК</a>
-<a href="sitemap.html"><img src="img/g/bul_red.gif" width="13" height="11" alt="*">КАРТА САЙТА</a>
+<div class="box mbox"><div class="h">M E N U</div><div class="b"><div class="menu"><a class="tp" href="home.html"><i style="background-image:url(img/shell/en/home.gif)"></i>HOME</a>
+<a class="tp" href="blog/2003.html"><i style="background-image:url(img/shell/en/news.gif)"></i>NEWS</a>
+<a class="tp" href="danny.html"><i style="background-image:url(img/shell/en/danny.gif)"></i>DANNY (me!!)</a>
+<a class="tp" href="ryan.html"><i style="background-image:url(img/shell/en/ryan.gif)"></i>RYAN (my bro)</a>
+<a class="tp" href="bagel.html"><i style="background-image:url(img/shell/en/bagel.gif)"></i>BAGEL!!</a>
+<a class="tp" href="photos.html"><i style="background-image:url(img/shell/en/photos.gif)"></i>PICS</a>
+<a class="tp" href="games.html"><i style="background-image:url(img/shell/en/games.gif)"></i>GAMES</a>
+<a class="tp" href="halflife.html"><i style="background-image:url(img/shell/en/halflife.gif)"></i>HALF-LIFE</a>
+<a class="tp" href="ourgames.html"><i style="background-image:url(img/shell/en/ourgames.gif)"></i>OUR GAMES</a>
+<a class="tp" href="southpark.html"><i style="background-image:url(img/shell/en/southpark.gif)"></i>SOUTH PARK</a>
+<a class="tp" href="music.html"><i style="background-image:url(img/shell/en/music.gif)"></i>MUSIC</a>
+<a class="tp" href="videos.html"><i style="background-image:url(img/shell/en/videos.gif)"></i>VIDEOS</a>
+<a class="tp" href="jokes.html"><i style="background-image:url(img/shell/en/jokes.gif)"></i>FUNNY STUFF</a>
+<a class="tp" href="club5.html"><i style="background-image:url(img/shell/en/club5.gif)"></i>CLUB 5</a>
+<a class="tp" href="forum/index.html"><i style="background-image:url(img/shell/en/forum.gif)"></i>FORUM</a>
+<a class="tp" href="chat.html"><i style="background-image:url(img/shell/en/chat.gif)"></i>CHAT</a>
+<a class="tp" href="guestbook.html"><i style="background-image:url(img/shell/en/guest.gif)"></i>GUESTBOOK</a>
+<a class="tp" href="links.html"><i style="background-image:url(img/shell/en/links.gif)"></i>LINKS</a>
+<a class="tp" href="downloads.html"><i style="background-image:url(img/shell/en/down.gif)"></i>DOWNLOADS</a>
+<a class="tp" href="search.html"><i style="background-image:url(img/shell/en/search.gif)"></i>SEARCH</a>
+<a class="tp" href="sitemap.html"><i style="background-image:url(img/shell/en/map.gif)"></i>SITE MAP</a>
 </div></div></div>
-<div class="box "><div class="h">СЧЁТЧИК</div><div class="b"><div class="c s">Вы посетитель №<br><span class="cnt" id="counter"></span><br><span class="xs">с 1 июня 1999<br><span id="onl">сейчас на сайте: 1</span></span></div></div></div>
-<div class="box "><div class="h">ВРЕМЯ В ОГАЙО</div><div class="b"><div class="c m y" id="ohio">--:--:--</div></div></div>
-<div class="box "><div class="h">ОПРОС</div><div class="b"><div class="s" id="poll">Сколько аниматроников было у Фредди?<br><label><input type="radio" name="b" value="4">четыре</label><br><label><input type="radio" name="b" value="5">пять</label><div class="c"><button type="button">Ответить</button><br><a class="xs" href="poll.html">результаты</a></div></div></div></div>
+<div class="box "><div class="h">COUNTER</div><div class="b"><div class="c s"><span id="youare">You are visitor #</span><br><span class="cnt" id="counter"></span><br><span class="xs">since June 1, 1999<br><span id="onl">online now: 1</span></span></div></div></div>
+<div class="box "><div class="h">TIME IN OHIO</div><div class="b"><div class="c m y" id="ohio">--:--:--</div></div></div>
+<div class="box "><div class="h">POLL</div><div class="b"><div class="s" id="poll">How many people hosted Club 5?<br><label><input type="radio" name="b" value="4">four</label><br><label><input type="radio" name="b" value="5">five</label><div class="c"><button type="button">Vote</button><br><a class="xs" href="poll.html">results</a></div></div></div></div>
 </td>
 <td id="main" width="474">
-<div class="c"><img src="img/w/t_chat.gif" alt="ЧАТ"></div>
-<div class="box" id="chatbox"><div class="h">#harlow <span id="con">[подключение...]</span></div><div class="b" style="padding:0"><table width="100%" cellpadding="0"><tr><td><div id="log" class="m" style="height:330px;overflow-y:scroll;background:#000;padding:4px;color:#ccc"></div></td><td width="128" style="border-left:2px ridge #46c"><div id="users" class="s" style="padding:4px"></div></td></tr></table>
-<form id="cf" onsubmit="return false" style="padding:4px;background:#228"><input id="ci" size="44" maxlength="160" autocomplete="off"> <button type="submit">Отпр.</button></form></div></div>
-<div class="box"><div class="b s">Чат сделал Рай. Бота зовут <b>FreddyBot</b>, он умеет здороваться и считать, фразы взяты с настоящей плёнки из пиццерии!! Команды: <b>/ник</b> имя, <b>/кто</b>, <b>/помощь</b>. Последний раз тут кто-то был, ну, давно.</div></div>
+<style>
+.ch-l{background:#000;color:#ccc;padding:4px 5px;overflow-y:scroll;overflow-x:hidden;line-height:16px;word-wrap:break-word;font-size:13px}
+.ch-s{color:#7a7}.ch-t{color:#676}
+#log img,#chsm img{vertical-align:middle}
+#log img.ch-p{display:block;margin:3px 0;max-width:150px;height:auto;background:#fff}
+#users{padding:4px;line-height:17px;word-wrap:break-word;overflow:hidden}
+#chsm a{padding:0 2px}
+#chty{color:#889;height:15px;padding:1px 5px;background:#000}
+@media(max-width:600px){#chatbox #cf{display:block}#chatbox #ci{width:68%!important}#chatbox #log{height:230px!important}#chsm a{padding:4px 4px;display:inline-block}}
+</style>
+<div class="c"><img src="img/en/w/t_chat.gif" alt="Chat"></div>
+<div class="box"><div class="h">SAVED LOG</div><div class="b" style="padding:0"><div id="chold" class="m ch-l" style="height:190px">
+<div class="ch-s">*** #harlow, 11/08/03, Saturday</div>
+<div><span class="ch-t">[7:52 PM]</span> <b style="color:#f66">xX_Slayer_xX:</b> IS IT DOING IT YET</div>
+<div><span class="ch-t">[7:52 PM]</span> <b style="color:#f9c">~*AsHLeY*~:</b> its all clouds!! i went out on the garage roof in my moms coat</div>
+<div><span class="ch-t">[7:53 PM]</span> <b style="color:#f9c">~*AsHLeY*~:</b> now im back in. hi</div>
+<div><span class="ch-t">[7:55 PM]</span> <b style="color:#fa0">N00bMaster:</b> what r we looking at</div>
+<div><span class="ch-t">[7:55 PM]</span> <b style="color:#9a9">ShadowHunter:</b> eclipse</div>
+<div><span class="ch-t">[7:56 PM]</span> <b style="color:#fa0">N00bMaster:</b> where</div>
+<div><span class="ch-t">[7:56 PM]</span> <b style="color:#f66">xX_Slayer_xX:</b> UP</div>
+<div><span class="ch-t">[8:14 PM]</span> <b style="color:#fd8">newkid_dev:</b> my mom made us all stand in the yard. we looked at a cloud for like 20 minutes. she took a picture of it</div>
+<div><span class="ch-t">[8:19 PM]</span> <b style="color:#c9f">jess_r:</b> you could hear all the doors. the whole street went out and then the whole street went in</div>
+<div><span class="ch-t">[8:40 PM]</span> <b style="color:#f66">xX_Slayer_xX:</b> OK WHY DOES RYAN GET TO SAY EVERYBODY OFF THE SERVER. ON MY SERVER</div>
+<div><span class="ch-t">[8:41 PM]</span> <b style="color:#9a9">ShadowHunter:</b> he has the password</div>
+<div><span class="ch-t">[8:41 PM]</span> <b style="color:#f66">xX_Slayer_xX:</b> I GAVE HIM THAT SO HE COULD FIX THE MAP</div>
+<div><span class="ch-t">[8:42 PM]</span> <b style="color:#fa0">N00bMaster:</b> i still had 2 grena</div>
+<div><span class="ch-t">[9:05 PM]</span> <b style="color:#f9c">~*AsHLeY*~:</b> mr whiskers got the string cheese. the whole pack. w/ the wrappers</div>
+<div><span class="ch-t">[9:05 PM]</span> <b style="color:#fd8">newkid_dev:</b> is he ok</div>
+<div><span class="ch-t">[9:06 PM]</span> <b style="color:#f9c">~*AsHLeY*~:</b> hes purring!!</div>
+<div><span class="ch-t">[9:06 PM]</span> <b style="color:#c9f">jess_r:</b> thats the wrappers</div>
+<div><span class="ch-t">[9:21 PM]</span> <b style="color:#f66">xX_Slayer_xX:</b> BROWNS TOMORROW. WE R GOING TO DESTROY KANSAS CITY. SOMEBODY WRITE THAT DOWN</div>
+<div><span class="ch-t">[9:22 PM]</span> <b style="color:#9a9">ShadowHunter:</b> ok</div>
+<div><span class="ch-t">[9:47 PM]</span> <b style="color:#fa0">N00bMaster:</b> /who</div>
+<div class="ch-s">*** xX_Slayer_xX: here</div>
+<div class="ch-s">*** ~*AsHLeY*~: here</div>
+<div class="ch-s">*** N00bMaster: here</div>
+<div class="ch-s">*** jess_r: here</div>
+<div class="ch-s">*** newkid_dev: here</div>
+<div class="ch-s">*** ShadowHunter: idle 25 min</div>
+<div class="ch-s">*** static86: away, "Out. Back later."</div>
+<div class="ch-s">*** roshtapes: away, "food"</div>
+<div class="ch-s">*** Rosh Tapes: away, "I watched the eclipse."</div>
+<div><span class="ch-t">[9:48 PM]</span> <b style="color:#fa0">N00bMaster:</b> k my mouse is doing it again. gonna go tell the guestbo</div>
+<div class="ch-s">*** N00bMaster has left the room</div>
+<div><span class="ch-t">[10:30 PM]</span> <b style="color:#fd8">newkid_dev:</b> my mom says off. night</div>
+<div><span class="ch-t">[10:31 PM]</span> <b style="color:#f9c">~*AsHLeY*~:</b> nite devin!! nite jess!! nite everybodys cats</div>
+<div><span class="ch-t">[10:31 PM]</span> <b style="color:#f66">xX_Slayer_xX:</b> I DONT HAVE A CAT</div>
+<div class="ch-s">*** 10:44 PM, nobody here. Saving the log.</div>
+<div class="ch-s">*** #harlow, 11/13/03, Thursday</div>
+<div class="ch-s">*** RoshTapes has entered the room</div>
+</div></div></div>
+<div class="box" id="chatbox"><div class="h">#harlow <span id="con">[connecting...]</span></div><div class="b" style="padding:0"><table width="100%" cellpadding="0" cellspacing="0"><tr valign="top"><td><div id="log" class="m ch-l" style="height:300px"></div></td><td width="122" style="border-left:2px ridge #46c"><div id="users" class="s"></div></td></tr></table><div id="chty" class="xs">&nbsp;</div>
+<form id="cf" onsubmit="return false" style="padding:4px;background:#228"><input id="ci" style="width:66%" maxlength="160" autocomplete="off"> <button type="submit">Send</button><div id="chsm" style="padding-top:4px"></div></form></div></div>
+<div class="c"><button type="button" id="chout">Leave the room</button></div><br>
+<div class="box"><div class="h">ABOUT THE ROOM</div><div class="b s">11/06/03. I wrote a bot so there's always somebody in here. His name is BagelBot. He knows 31 words and nine of them are about walks. He can count to five, technically. If he gets stuck, tell him to sit.<br><br>
+You can type <b>/nick</b> and a name, <b>/who</b>, or <b>/leave</b>. No swearing, no last names, no phone numbers. Mom checks. -- Ryan</div></div>
+<div class="c s"><a href="ourchat.html">just me n ryans chat</a> | <a href="guestbook.html">guestbook</a> | <a href="forum/index.html">forum</a></div>
+
 </td>
 <td class="col3" width="146">
-<div class="box "><div class="h">НАШИ ДРУЗЬЯ</div><div class="b"><div class="c"><a href="ring/slayer/index.html"><img src="img/b/r_slayer.gif" width="88" height="31" alt="Бункер Слейера" vspace="2"></a><br><a href="ring/ashley/index.html"><img src="img/b/r_ashley.gif" width="88" height="31" alt="Дворец Эшли" vspace="2"></a><br><a href="ring/n00b/index.html"><img src="img/b/r_n00b.gif" width="88" height="31" alt="Читы n00b" vspace="2"></a><br><a href="ring/shadow/index.html"><img src="img/b/r_shadow.gif" width="88" height="31" alt="Правда о Харлоу" vspace="2"></a><br><a href="ring/jess/index.html"><img src="img/b/r_jess.gif" width="88" height="31" alt="разбитое стекло" vspace="2"></a><br><a href="ring/marv/index.html"><img src="img/b/r_marv.gif" width="88" height="31" alt="Страница Марва" vspace="2"></a><br></div></div></div>
-<div class="box "><div class="h">СТИКЕР ДНЯ</div><div class="b"><div class="c s"><a href="bear5.html"><img src="img/d/bear5_small.gif" width="102" height="126" alt="bear5"></a><br>BEAR 5!!<br><span class="xs">рисовал я (мышкой!!)</span></div></div></div>
-<div class="box "><div class="h">КНОПКА САЙТА</div><div class="b"><div class="c xs"><img src="img/b/rosh.gif" width="88" height="31" alt="roshtapes"><br>поставь у себя и напиши в гостевой, мы поставим твою</div></div></div>
-<div class="box "><div class="h">ПЕРЕВОДЧИК</div><div class="b"><div class="c xs"><img src="img/g/globe_blue.gif" width="40" height="40" alt="globe"><br>страница сама переводится на язык того, кто зашёл.<br><a href="translate.html">как это?</a></div></div></div>
+<div class="box "><div class="h">OUR FRIENDS</div><div class="b"><div class="c"><a href="ring/slayer/index.html"><img src="img/en/b/r_slayer.gif" width="88" height="31" alt="Slayer's Bunker" vspace="2"></a><br><a href="ring/ashley/index.html"><img src="img/en/b/r_ashley.gif" width="88" height="31" alt="Ashley's Palace" vspace="2"></a><br><a href="ring/n00b/index.html"><img src="img/en/b/r_n00b.gif" width="88" height="31" alt="n00b's cheats" vspace="2"></a><br><a href="ring/shadow/index.html"><img src="img/en/b/r_shadow.gif" width="88" height="31" alt="The Truth About Harlow" vspace="2"></a><br><a href="ring/jess/index.html"><img src="img/en/b/r_jess.gif" width="88" height="31" alt="broken glass" vspace="2"></a><br><a href="ring/marv/index.html"><img src="img/en/b/r_marv.gif" width="88" height="31" alt="Marv's Page" vspace="2"></a><br></div></div></div>
+<div class="box "><div class="h">STICKER OF THE DAY</div><div class="b"><div class="c s sod"><a href="stickers.html"><img src="img/s/paint/p26_tv.gif" width="117" height="102" alt="nothing is on"></a><br><span>"nothing is on"</span><br><i class="xs">i drew it (with a MOUSE!!)</i></div></div></div>
+<div class="box "><div class="h">OUR BUTTON</div><div class="b"><div class="c xs"><img src="img/en/b/rosh.gif" width="88" height="31" alt="roshtapes"><br>put it on your page, sign the guestbook and we will put yours here</div></div></div>
+<div class="box "><div class="h">LANGUAGE</div><div class="b"><div class="c xs"><img src="img/g/globe_blue.gif" width="40" height="40" alt="globe"><br>this page can be read in<br><b>English</b> | <a href="#" data-act="lang">&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;</a></div></div></div>
 </td>
 </tr>
 <tr><td colspan="3" class="foot">
 <img class="fw" src="img/g/hr_fire.gif" width="600" height="22" alt="------"><br>
-<img src="img/g/notepad.gif" width="88" height="31" alt="Notepad"><img src="img/g/ie_free.gif" width="88" height="31" alt="IE"><img src="img/b/800x600.gif" width="88" height="31" alt="800x600"><img src="img/g/winamp.gif" width="88" height="31" alt="Winamp"><img src="img/g/icq.gif" width="88" height="31" alt="ICQ"><br>
-<span class="s">&copy; 1999-2003 RoshTapes &amp; static86<span data-act="dot">.</span> Мама разрешила.<br>
-Последнее обновление: <span id="lastupd">13.11.2003</span></span>
+<img src="img/g/notepad.gif" width="88" height="31" alt="Notepad"><img src="img/g/ie_free.gif" width="88" height="31" alt="IE"><img src="img/b/800x600.gif" width="88" height="31" alt="800x600"><img src="img/g/winamp.gif" width="88" height="31" alt="Winamp"><img src="img/b/321free.gif" width="88" height="31" alt="321"><br>
+<span class="s">&copy; 1999-2003 RoshTapes &amp; static86<span data-act="dot">.</span> <span id="momok">Mom said it was ok.</span><br>
+Last updated: <span id="lastupd">11/13/2003</span></span>
 </td></tr>
 </table>
 </div>

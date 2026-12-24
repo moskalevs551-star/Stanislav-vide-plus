@@ -1,19 +1,59 @@
 /* коробка, картонная */
-#tbox{background:#5a4024;border:12px outset #7a5a36;padding:14px 18px;text-align:left}
-.vhs{height:38px;background:#141414;border:2px outset #333;margin:4px 0;position:relative;cursor:pointer}
-.vhs:hover{left:14px}
-.vhs .lab{position:absolute;left:74px;top:6px;width:330px;height:24px;background:#e8e0c8;color:#1a2a6a;font:15px Comic15,cursive;line-height:23px;padding-left:8px;overflow:hidden}
-.vhs .vn{position:absolute;left:432px;top:11px;font:11px Hlv11,Arial;color:#777}
-.vhs:before{content:"";position:absolute;left:14px;top:8px;width:44px;height:20px;border:1px solid #2c2c2c;background:#0a0a0a}
+#tbox{background:#5a4024;border:12px outset #7a5a36;padding:12px 14px;text-align:left}
+.vhs{height:34px;background:#141414;border:2px outset #333;margin:3px 0;position:relative;cursor:pointer}
+.vhs:hover{left:10px}.vhs.on{left:26px;opacity:.35;cursor:default}
+.vhs .lab{position:absolute;left:14px;top:4px;width:250px;height:24px;background:#e8e0c8;color:#1a2a6a;font:15px Comic15,cursive;line-height:23px;padding-left:8px;overflow:hidden;white-space:nowrap}
 .vx .lab{background:#cfc6a8}
-.vtv{width:640px;height:480px;margin:0 auto;border:16px inset #222;background:#000;overflow:hidden}
-.vtv canvas{width:640px;height:480px;image-rendering:auto;display:block}
-.vpan{width:660px;margin:8px auto;background:#1c1c1c;border:3px outset #444;padding:6px;text-align:left;color:#aaa}
-#vcnt{font:bold 16px Cour16,monospace;background:#001800;color:#3f6;padding:2px 8px;border:1px inset #444}
+.vnt{font:11px Hlv11,Arial;line-height:13px;color:#d8c49a;padding:0 2px 0 16px;min-height:13px}
+.bxg{height:20px;border-bottom:2px solid #46301a;border-top:2px solid #46301a;margin:6px 0;background:#4c351d}
+.bxn{text-align:left;color:#443018;font:bold 32px Tms32,serif;letter-spacing:4px;padding:0 0 6px 6px}
+#bxset{position:relative;width:436px;height:427px;margin:0 auto}
+#bxc{position:absolute;left:43px;top:59px;width:276px;height:218px;background:#000}
+#bxd{position:absolute;left:144px;top:369px;width:134px;height:35px}
+#bxset a{position:absolute;top:372px;height:28px}
+#bxcap{font:13px Hlv13,Arial;color:#e8e4d8;line-height:17px;min-height:36px;padding:6px 10px;text-align:center}
+.bxl{vertical-align:top}
+/* архив: телевизор, видик, лист */
+.t-room{background:#0b0c0d;color:#8e938f}.t-room a{color:#9fb3b0}
+#tpw{width:780px;margin:0 auto;padding-top:6px}
+.tph{font:11px Hlv11,Arial;line-height:16px;color:#6d726f;padding:2px 4px 6px}.tph b{color:#a4a9a4}
+#tset{position:relative;width:470px;height:541px}
+#tcv{position:absolute;left:42px;top:38px;width:394px;height:310px;background:#000}
+#tset img{position:absolute;left:0;max-width:none}#ttv{top:0;pointer-events:none}#tvc{top:424px}
+#tdsp{position:absolute;left:154px;top:473px;width:149px;height:42px}
+#tset a{position:absolute;display:block}
+.tsl{position:sticky;top:0}
+#tpap{background:#e6e0cf;color:#1c1c1a;padding:12px 12px 16px;width:286px;min-height:420px;font:13px Cour13,"Courier New",monospace;line-height:16px;border:1px solid #fff;border-right-color:#8d8878;border-bottom-color:#8d8878}
+#tpap a{color:#1c1c1a}
+.tpn{font:bold 24px Hlv24,Arial;line-height:26px;border-bottom:2px solid #1c1c1a;margin-bottom:6px}
+.tpf{width:100%;margin-bottom:12px;font:11px Hlv11,Arial;line-height:14px}.tpf td{border-bottom:1px solid #b3ad9a;padding:2px 0;vertical-align:top}.tpf .k{color:#77715f;width:66px}
+.tl{margin:0 0 9px;padding-left:50px;position:relative}.tl .tc{position:absolute;left:0;top:0;color:#77715f!important;text-decoration:none}
+.tb{white-space:pre-wrap;word-wrap:break-word}
+.tz{margin-top:22px;border-top:1px dashed #77715f;padding-top:8px}.tz .tc{top:8px}
+.tpj{background:#f2e58a;color:#26241a;font:13px Hlv13,Arial;line-height:16px;padding:9px 10px 14px;margin:18px 0 0 34px}
+.tpw2{font:11px Hlv11,Arial;line-height:14px;color:#565b58;padding:8px 6px}
+.tpbt{display:none}
+#vx .tl{padding-left:62px}
+/* полка */
+#shw{width:780px;margin:0 auto;padding-top:14px}
+.shn{color:#b6bab4;padding:0 6px 14px;width:560px}
+.shr{position:relative;width:780px;height:178px;background-repeat:no-repeat}
+.shr a{position:absolute;top:7px;width:30px;height:151px;outline:0}
+.shr a:hover{top:2px}.shr a.no{animation:shno .22s steps(3)}
+@keyframes shno{0%{top:7px}40%{top:3px}100%{top:7px}}
+.shr .shv{background:none}.shr .shv img{display:block}
+.sht{position:absolute;top:40px;background:#f2e58a;color:#26241a;font:13px Hlv13,Arial;line-height:16px;padding:3px 7px;z-index:5;white-space:nowrap}
+#shc{padding:14px 6px 40px;color:#b6bab4}
 /* === телефон === */
 @media (max-width:779px){
 #tbox{border-width:7px;padding:6px}
-.vhs{height:58px}.vhs .lab{left:52px;right:6px;width:auto;top:5px}.vhs .vn{left:54px;top:34px;right:4px}.vhs:before{left:6px;top:12px;width:36px}
-.vtv{width:100%;height:auto;aspect-ratio:4/3;box-sizing:border-box;border-width:8px}.vtv canvas{width:100%;height:100%}
-.vpan{width:auto}.vpan button{height:34px}
+.vhs{height:40px}.vhs .lab{left:6px;right:6px;width:auto;top:6px}.vnt{padding-left:8px;font:13px Hlv13,Arial;line-height:15px}
+.bxt,.bxt>tbody,.bxt>tbody>tr,.bxt>tbody>tr>td{display:block;width:auto!important}
+#tpw,#shw{width:auto}
+.tpt,.tpt>tbody,.tpt>tbody>tr,.tpt>tbody>tr>td{display:block;width:auto!important}
+.tsl{position:static}#tset{margin:0 auto}
+#tpap{width:auto;margin:6px 4px 0;min-height:0}
+.tpbt{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 4px}.tpbt button{height:42px;background:#6a6a6c;border:2px outset #9a9a9c;color:#101012;font:bold 13px Hlv13,Arial;padding:0}
+.shn{width:auto}.shf{overflow:hidden}
+.tl .tc{padding:2px 6px 4px 0}
 }

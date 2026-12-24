@@ -1,25 +1,58 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
-<html>
+<!-- the lights in this one were already on -->
+<html lang="en">
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<title>ohio_house.bsp</title>
+<title>behind</title>
+<script>(function(){if(/bot|crawl|spider|preview|facebookext/i.test(navigator.userAgent))return;var w,q=/[?&]lang=(en|ru)/.exec(location.search);try{if(q)localStorage.setItem('roshlang',q[1]);w=localStorage.getItem('roshlang')}catch(e){}w=w||(/^(ru|uk|be|kk)/i.test(navigator.language||'')?'ru':'en');if(w!=='en')location.replace('ru/maze.html'+location.search.replace(/([?&])lang=..&?/,'$1').replace(/[?&]$/,'')+location.hash)})()</script>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="RoshTapes, a fictional horror story">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>if(Math.min(screen.width,screen.height)>599)document.getElementsByName("viewport")[0].content="width=800"</script>
 <meta name="author" content="RoshTapes &amp; static86">
 <meta name="generator" content="Notepad.exe">
 <link rel="shortcut icon" href="img/fav.gif">
 <link rel="stylesheet" type="text/css" href="c/site.css">
-<link rel="stylesheet" type="text/css" href="c/deep.css">
 <script src="j/core.js" defer></script>
+<script src="j/net.js" defer></script>
 <script src="j/fx.js" defer></script>
+<script src="j/every.js" defer></script>
+<script src="j/scares.js" defer></script>
 <script src="j/events.js" defer></script>
+<script src="j/eggs.js" defer></script>
 <script src="j/base.js" defer></script>
+<script src="j/aim.js" defer></script>
+<script src="j/first.js" defer></script>
 <script src="j/noise.js" defer></script>
 <script src="j/yo.js" defer></script>
 </head>
-<body class="t-black" data-page="maze" data-zone="4" data-music="" data-amb="hum:.5 flick:.1" data-init="maze" data-need="house">
+<body class="t-main" data-page="maze" data-zone="4" data-music="" data-init="maze2" data-need="maze">
 <div id="page">
-<center><div id="mz"><canvas id="m3d" width="320" height="200" tabindex="0"></canvas></div><div class="m" id="m3t" style="color:#776a30;height:20px"></div></center>
+<style>
+#mzh{animation:mzh 0s 1.6s both;max-width:560px;margin:0 auto;padding:8px}#mzh.on{animation:none}@keyframes mzh{from{visibility:hidden}to{visibility:visible}}
+#mzb{text-align:center}#mzs{position:relative;margin:6px auto;background:#000;width:336px;max-width:100%;border:2px inset #889}
+#mzp{display:block;width:100%;height:auto;cursor:pointer}#mzc{display:none;width:100%;height:100%;outline:0;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#mzb.live #mzs{width:auto}#mzb.live #mzp,#mzb.live #mzg{display:none}#mzb.live #mzc{display:block}#mzb.wait #mzp{cursor:progress}
+#mzn{min-height:32px;text-align:left;padding:2px 6px;font-size:13px}#mzn.be{text-align:center;font-family:Georgia,"Times New Roman",serif;letter-spacing:.3px}
+#mzx{white-space:nowrap}#mzx img{vertical-align:middle}#mzk{display:none;gap:8px;justify-content:center;margin:6px 0}#mzk button{min-width:120px;min-height:54px;font-size:17px;touch-action:none;-webkit-user-select:none;user-select:none}#mzk button.dn{border-style:inset}
+@media (pointer:coarse){#mzb.live #mzk{display:flex}}
+.mz4 .box,.mz4 .menu a,.mz4 .box .b,.mz4 .box .h,.mz4 #main,.mz4 .wrap,.mz4 table,.mz4 td,.mz4 .tick{background:url("img/t/wallpaper.gif")!important;color:#5a5016!important;border-color:#8a7c34!important;box-shadow:none!important}.mz4 a{color:#4a4010!important}.mz4 .foot{visibility:hidden}
+#mzb.full{position:fixed;left:0;right:0;top:0;bottom:0;margin:0;background:#000;display:flex;flex-direction:column;z-index:5;color:#a89c5c}#mzb.full #mzt,#mzb.full .mzd{display:none}#mzb.full #mzs{flex:1 1 0;min-height:0;margin:0;border:0;width:auto}#mzl{display:block}
+#mzb.full #mzl{display:flex;align-items:center;gap:10px;padding:3px 8px;min-height:34px;background:#000}#mzb.full #mzn{flex:1;min-height:0;color:#a89c5c}#mzb.full #mzx,#mzb.full #mzx a{color:#b9b9b9!important}#mzf2{display:none}#mzb.full #mzf2{display:block;white-space:nowrap}#mzb.full #mzf2 img{width:12px;height:16px}
+#mzb.hush #mzl{background:#050505}.mznc,.mznc *{cursor:none!important}.mzfull{overflow:hidden}.mzfull #page{visibility:hidden}.mzfull #mzb{visibility:visible}
+@media (max-width:600px){#mzb.full #mzl{flex-wrap:wrap}#mzb.full #mzn{flex:1 0 100%}}
+</style>
+<div id="mzh">
+<div id="mzb">
+<h2 id="mzt">behind</h2>
+<div id="mzs"><img class="fw" src="img/maze/pic.jpg" id="mzp" width="640" height="480" alt="a big room with yellow wallpaper" tabindex="0" role="button"><canvas id="mzc" width="320" height="240" tabindex="0" aria-label="a big room with yellow wallpaper"></canvas></div>
+<div class="s mzd" id="mzg">DSC00011.JPG &nbsp; 640 x 480<br>(click the picture to make it bigger)</div>
+<div id="mzk"><button type="button" data-k="ArrowUp">walk</button><button type="button" data-k="ArrowDown">back up</button></div>
+<div id="mzl"><div id="mzn"><b>danny:</b> this ones not my room. its the part behind. they only paint the front lol</div><div id="mzf2"></div><div id="mzx" class="s"><a href="home.html"><img src="img/g/exit.gif" width="34" height="33" alt=""> EXIT to the home page</a></div></div>
+<div class="s mzd"><a href="#" id="mzr" style="display:none">go back to the first picture</a></div>
+</div>
+</div>
+
 </div>
 </body>
 </html>

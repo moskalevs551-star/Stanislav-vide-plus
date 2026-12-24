@@ -1,0 +1,46 @@
+/* участок 666 */
+.t-h6{background:#fff;color:#000;font:13px Hlv13,Arial,sans-serif;line-height:17px;min-width:0}
+.t-h6 a,.t-h6 a:visited{color:#00c}
+#h6{margin:0 auto;padding:12px 8px 70px;max-width:100%;box-sizing:border-box}
+#h6 .hd{border-bottom:3px double;padding-bottom:5px;margin-bottom:12px}
+#h6 .hl{font:bold 24px Tms24,"Times New Roman",serif;line-height:28px}
+#h6 h1{font:16px Tms16,"Times New Roman",serif;font-weight:bold;line-height:21px;margin:14px 0;text-align:center}
+#h6 .pf{text-align:center;margin:10px 0}
+#h6 .pf img{border:1px solid #000;max-width:100%;height:auto;image-rendering:auto}
+#h6 .ft td{padding:1px 8px 1px 0}
+#h6 .nb{border:1px solid;margin:14px 0}
+#h6 .nb td{padding:1px 6px}
+#h6 .nb i{display:block;width:9px;height:9px;margin:4px 0 0;border:1px solid #000;background:#333}
+#h6 .nb i.on{background:#ffe23c}
+#h6 .ru{margin:12px 0}
+.h6m{position:fixed;left:0;right:0;top:45%;text-align:center;color:#8a887f;font:16px Tms16,serif}
+/* ценник */
+.fl-tag{background:#fffef6;color:#000;border:1px solid #888;font:11px Hlv11,Arial,sans-serif;line-height:12px;padding:3px 5px 2px;width:112px;box-sizing:border-box;text-align:left;white-space:normal}
+.fl-tag b{display:block;font:bold 11px Hlv11,Arial,sans-serif;line-height:12px;overflow-wrap:anywhere}
+.fl-tag table{width:100%;margin-top:1px}.fl-tag td{padding:0;font:11px Hlv11,Arial,sans-serif;line-height:11px}
+.fl-tag td+td{text-align:right}
+.fl-tag img{display:block;width:60px;height:12px;margin-top:2px;border:0!important}
+.fl-tag.sm{width:74px;padding:2px 3px}.fl-tag.sm b{font-weight:normal}
+.fl-tag.bigt{width:230px;padding:8px 12px;border:1px solid #555}.fl-tag.bigt b{font:bold 24px Hlv24,Arial;line-height:26px}.fl-tag.bigt td{font:13px Hlv13,Arial;line-height:16px}.fl-tag.bigt img{width:180px;height:24px;margin-top:6px}
+.pk{position:relative;display:inline-block;width:200px;max-width:100%;vertical-align:top;text-align:left}
+.pk>img{display:block;width:200px;max-width:100%;height:auto;image-rendering:auto}
+.pk .fl-tag{position:absolute;right:9px;bottom:9px}
+/* весь сайт в лотках */
+body.m-pack{background:#dfe6e4!important}
+body.m-pack #page{color:#111}
+body.m-pack .fl-pw{position:relative;display:inline-block;vertical-align:top;line-height:0}
+body.m-pack .fl-pw .fl-tag{position:absolute;right:4px;bottom:4px;z-index:3}
+body.m-pack .box{border-color:#c8c4b8}
+body.m-pack .box>.b,body.m-pack .post{background-image:none!important;background-color:#f6f3ea!important;color:#111!important}
+body.m-pack .box>.b a,body.m-pack .post a{color:#a00!important}
+body.m-pack .box>.b *,body.m-pack .post *{text-shadow:none}
+body.m-pack .box>.b .y,body.m-pack .post :is(.y,.lg,.lb,.d,.a){color:#900!important}
+body.m-pack #main :is(tr,td,table)[bgcolor]{background:#f6f3ea!important}
+body.m-pack #main :is(a,.y,.lb,.lg):not(.fl-pw *){color:#900!important}
+body.m-pack .box>.h{background:#c4171c!important;color:#fff!important}
+body.m-pack .tick{background:#ffe23c!important;color:#c4171c!important}
+.fl-pr{font:11px Hlv11,Arial,sans-serif;color:#c4171c;float:right}
+.fl-red{position:absolute;z-index:40;background:#ff8a1e;color:#000;border:1px solid #a40;font:bold 11px Hlv11,Arial,sans-serif;line-height:13px;padding:4px 7px;text-align:center;width:88px;pointer-events:none}
+.fl-rc{position:fixed;right:12px;bottom:28px;width:236px;height:0;overflow:hidden;z-index:9500;background:#fbfaf4;color:#222;border:1px solid #999;border-bottom:0;font:13px Cour13,"Courier New",monospace;line-height:15px}
+.fl-rc pre{margin:0;padding:10px 9px 16px;font:inherit;white-space:pre-wrap}
+@media (max-width:600px){.fl-rc{width:226px;right:6px}}

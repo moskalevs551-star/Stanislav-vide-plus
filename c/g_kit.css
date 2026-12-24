@@ -1,0 +1,23 @@
+/* g_kit.css -- игры. рай, 2003 */
+#gk{position:relative;margin:4px auto;text-align:center}
+#gk canvas{display:block;margin:0 auto;border:3px ridge #aaa;background:#000;image-rendering:pixelated;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:default;box-sizing:content-box}
+.gk-top{margin:0 auto 4px;font:13px Hlv13,Arial,sans-serif;line-height:22px;text-align:left;overflow:hidden}
+.gk-top button{margin:0 3px 0 0;min-width:34px}.gk-top button.on{border-style:inset;background:#ff0;font-weight:700}
+.gk-top .gk-r{float:right;margin:0}.gk-sc{color:#ff0;font-weight:700;padding-left:8px;white-space:nowrap}
+.gk-say{min-height:34px;margin:5px auto 0;font:13px Cour13,"Courier New",monospace;line-height:16px;color:#6f6;text-align:center}
+.gk-say.d{font:15px Comic15,"Comic Sans MS",cursive;line-height:19px;color:#fff}
+.gk-two td{width:50%;padding:0 3px 0 0}.gk-two td+td{padding:0 0 0 3px}
+.gk-rec{width:100%;font:13px Hlv13,Arial,sans-serif;line-height:16px}
+.gk-rec td{width:auto;padding:1px 4px!important;border-bottom:1px dotted #446;white-space:nowrap}
+.gk-rec th{font-weight:400;color:#8cf;text-align:left;padding:1px 4px}
+.gk-rec .n{text-align:right}.gk-rec .me td{color:#ff0;font-weight:700}.gk-rec .dt{color:#999}
+.gk-ly{margin:6px 0 0}.gk-n{margin:0 0 8px}
+.gk-n .w{font:italic 13px Hlv13,Arial;color:#fa0}
+.gk-n.ry{font:13px Cour13,"Courier New",monospace;line-height:16px;color:#6f6}
+.gk-list{width:100%}.gk-list td{padding:5px 4px;border-bottom:1px dotted #46c}.gk-list tr:last-child td{border-bottom:0}
+.gk-list .g{font:bold 15px Comic15,"Comic Sans MS",cursive}
+@media (max-width:779px){
+#gk canvas{max-width:100%;height:auto;box-sizing:border-box}
+.gk-two,.gk-two>tbody,.gk-two>tbody>tr,.gk-two>tbody>tr>td{display:block;width:auto!important;padding:0!important}
+.gk-top button{padding:6px 9px}.gk-top{line-height:32px}
+}

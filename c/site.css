@@ -1,7 +1,7 @@
 /* style.css - Рай, 2002-2003. ДЭННИ НЕ ТРОГАЙ ЭТОТ ФАЙЛ */
 @import url("../f/fonts.css");
 html{image-rendering:pixelated;overflow-x:hidden}
-body{margin:0;padding:0 0 30px;min-height:calc(100vh - 30px);background:#000 url("../img/g/bg_stars.gif");color:#fff;font:15px Comic15,"Comic Sans MS",cursive;line-height:19px;min-width:790px}
+body{margin:0;padding:0 0 30px;min-height:calc(100vh - 30px);background:#05061a url("../img/shell/bg.gif");color:#fff;font:15px Comic15,"Comic Sans MS",cursive;line-height:19px;min-width:790px}
 *{border-radius:0!important}
 table{border-spacing:0;font:inherit;color:inherit}
 td{vertical-align:top}
@@ -24,15 +24,24 @@ button:active,input[type=button]:active,input[type=submit]:active{border-style:i
 .nx{white-space:nowrap}
 .t-black{background:#000;color:#aaa}.t-splash{background:#000 url("../img/g/bg_stars.gif")}.t-plain{background:#c8d0d8;color:#000}.t-plain a{color:#00c}
 /* коробки */
-.box{border:3px ridge #46c;background:#003 url("../img/t/bluestone.gif");margin:0 0 6px}
-.box>.h{background:#00a;border-bottom:2px ridge #46c;color:#ff0;font:bold 13px Hlv13,Arial;line-height:18px;text-align:center;padding:1px 2px}
+/* коробка от кассеты: чёрная пластмасса и бумажная наклейка */
+.box{border:2px outset #565a78;background:#0d0e1a url("../img/shell/box.gif");margin:0 0 7px}
+.box>.h{background:#f4efe0 url("../img/shell/lab.gif") no-repeat 0 0;border-bottom:1px solid #000;color:#14143c;font:bold 13px Hlv13,Arial;line-height:18px;text-align:center;padding:1px 4px 1px 18px}
+.box>.h a{color:#00c}
 .box>.b{padding:5px 7px}
 .col1{width:154px;padding-right:6px}.col3{width:146px;padding-left:6px}
 .menu a{display:block;font:bold 13px Hlv13,Arial;line-height:17px;color:#fff;text-decoration:none;background:#228;border:2px outset #66c;margin:0 0 2px;padding:0 4px 1px}
 .menu a:hover{background:#c00;border-style:inset;color:#ff0}
 .menu a img{vertical-align:middle;margin:-2px 3px 0 0}
 .menu .hot{background:#840;border-color:#fa4}
-.tick{background:#000;border:3px ridge #46c;border-top:0;margin-bottom:6px;color:#0f0;font:bold 16px Cour16,"Courier New";height:20px;overflow:hidden}
+/* корешки. под мышкой вылезает жёлтая бумажка */
+.menu .tp{position:relative;width:146px;height:24px;margin:0 0 1px;padding:0;border:0;background:none;font-size:0;line-height:0;overflow:hidden}.menu .tp i{display:block;width:146px;height:24px;background-repeat:no-repeat}.menu .tp:hover i,.menu .tp:focus i{background-position:0 -24px}.menu .tp:active{left:1px;top:1px}
+.menu .tp .fl-pr{position:absolute;right:15px;top:6px;padding:0 2px;background:#fff;line-height:12px}
+.mbox>.b{padding:3px 2px 2px;background:#08080e}
+/* когда страница портится, бумажки отклеиваются и остаётся голый текст */
+body:is(.m-flesh,.m-pack,.t-still) .menu .tp,.mz4 .menu .tp{width:auto;height:auto;font:bold 13px Hlv13,Arial;line-height:18px;border:1px solid;padding:1px 4px}body:is(.m-flesh,.m-pack,.t-still) .menu .tp i,.mz4 .menu .tp i{display:none}body:is(.m-flesh,.m-pack,.t-still) .menu .tp .fl-pr{position:static}
+body:is(.m-red,.m-black) .menu .tp i{filter:contrast(9) grayscale(1)}
+.tick{background:#0a0400;border:2px solid #c8c8d0;border-color:#8a8a96 #e8e8f0 #e8e8f0 #8a8a96;margin-bottom:7px;color:#ff9a3c;font:bold 16px Cour16,"Courier New";height:20px;overflow:hidden}
 .post{margin:0 0 12px}
 .post .d{color:#6ff;font:bold 13px Hlv13,Arial}
 .post .a{color:#fa0;font:italic 13px Hlv13,Arial;text-align:right}
@@ -50,6 +59,8 @@ button:active,input[type=button]:active,input[type=submit]:active{border-style:i
 #bar .f{display:inline-block;border:1px inset #fff;height:16px;line-height:16px;margin:1px 3px;padding:0 5px;vertical-align:top;overflow:hidden}
 #bar #st{position:absolute;right:0;top:0;width:330px}
 #bar #trk{width:230px}
+#bar #st{right:30px}#bar #net{position:absolute;right:0;top:0;width:18px;padding:0 1px;cursor:pointer;text-align:center}#bar #net img{display:block;margin:0 auto}
+#bar #npg{position:absolute;right:378px;top:0;width:98px;padding:0 0 0 2px;visibility:hidden}#bar #npg i{display:inline-block;width:6px;height:10px;margin:3px 2px 0 0;background:#000080;vertical-align:top}
 /* окна Windows */
 .win{position:fixed;z-index:9500;background:#c0c0c0;color:#000;border:2px outset #fff;font:13px Hlv13,Arial;line-height:16px;min-width:220px;box-shadow:1px 1px 0 #000}
 .win .ttl{background:#000080;color:#fff;font:bold 13px Hlv13,Arial;padding:1px 3px 2px;cursor:default;user-select:none;white-space:nowrap;overflow:hidden}
@@ -82,9 +93,9 @@ body{min-width:0;overflow-x:clip;padding-bottom:36px}
 #banner{width:100%;height:auto;display:block}
 #main{overflow-wrap:break-word}
 #main table{max-width:100%}
-.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:3px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:3px;justify-items:center}.menu .tp{zoom:1.2;padding:0;margin:0}
 .menu a{margin:0;padding:5px 3px;white-space:nowrap;overflow:hidden}
-.box.mbox>.h{padding:6px 2px;cursor:default}
+.box.mbox>.h{padding:6px 2px 6px 18px;background-size:auto 100%;cursor:default}
 .box.mbox>.h:after{content:"  [+]"}.box.mbox.open>.h:after{content:"  [-]"}
 .box.mbox>.b{display:none;padding:4px}.box.mbox.open>.b,body[data-page=home] .box.mbox>.b{display:block}
 body[data-page=home] .box.mbox>.h:after{content:""}
@@ -97,7 +108,7 @@ pre{max-width:100%;overflow-x:auto}
 #bar{height:30px;display:flex;align-items:center}
 #bar button{height:25px;padding:0 10px;margin:0 1px;flex:none}
 #bar .f{height:20px;line-height:20px;margin:0 2px}
-#bar #trk{width:auto;flex:0 1 42%;min-width:0}
+#bar #trk{width:auto;flex:0 1 42%;min-width:0}#bar #npg,#bar #net{display:none}
 #bar #st{position:static;width:auto;flex:1 1 40%;min-width:0}
 .win{max-width:calc(100vw - 10px);box-sizing:border-box}
 .win .ttl{padding:5px 5px 6px}.win .ttl i{width:20px;height:18px;line-height:17px;margin-top:-2px}
@@ -126,3 +137,17 @@ center>div[style*="width:680px"],center>div[style*="width:720px"],div.t[style*="
 #stg{width:150vw!important;height:115vw!important;margin:-57vw 0 0 -75vw!important}
 }
 @media (pointer:coarse) and (max-height:480px){#h3d,#m3d{height:68vh!important;width:auto!important;aspect-ratio:1.6}}
+/* TownTalk */
+.imw .bd{padding:3px}
+.imh{background:#fc0;color:#036;font:bold 16px Hlv16,Arial;padding:3px 6px;border:1px solid #a80;margin-bottom:3px}.imh sup{font:11px Hlv11,Arial}
+.iml{background:#fff;border:2px inset #ddd;height:290px;overflow-y:scroll;padding:2px;font:13px Hlv13,Arial;line-height:17px}
+.img{font-weight:700;cursor:default}.imb{padding-left:12px;cursor:default;white-space:nowrap;overflow:hidden}.imb:hover{background:#000080;color:#fff}.imo{color:#888}
+.imf{font:11px Hlv11,Arial;padding:4px 2px 2px;text-align:center}.win a{color:#00c}
+.imt{background:#fff;border:2px inset #ddd;height:150px;overflow-y:scroll;padding:3px 5px;font:13px Hlv13,Arial;line-height:17px;word-break:break-word}
+.imy{font:11px Hlv11,Arial;color:#666;height:14px;padding:1px 4px}
+.ims textarea{width:100%;box-sizing:border-box;margin-bottom:3px}
+@media (pointer:coarse){.imb{padding-top:5px;padding-bottom:5px}.iml{height:46vh}}
+
+/* прогулки по фото */
+#walk { display:block; margin:0 auto; border:3px ridge #888; background:#000; max-width:100%; height:auto; box-sizing:border-box; }
+#wtxt { min-height:44px; padding:6px 4px; text-align:center; white-space:pre-line; }

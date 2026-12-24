@@ -1,0 +1,32 @@
+/* дело 93-1113: сканы бумаг */
+.t-v3{background:#77776c url("../img/p/3v_desk.png");color:#1a1a1a;min-width:0}
+.t-v3 a{color:#00c}
+.v3w{width:660px;margin:14px auto 0}
+.v3p{position:relative;background:#f4f1e6 url("../img/p/3v_holes.png") 0 0 no-repeat space;border:1px solid #4a4a44;border-right:3px solid #2c2c28;border-bottom:3px solid #2c2c28;padding:22px 26px 26px 50px;font:13px Cour13,"Courier New",monospace;line-height:17px;margin:0 0 14px}
+.v3p.nh{background-image:none;padding-left:28px}
+.v3p.yl{background:#f3ecb4 url("../img/p/3v_lines.png") repeat 0 0}
+.v3p.yl{padding-top:20px}
+.v3p.yl .v3q td{height:28px;padding-bottom:0}
+.v3q td.w img.hw,.v3f td.nx img.hw{max-width:none}
+.v3o{position:absolute;right:12px;bottom:-30px}
+.v3p h1{margin:0;font:bold 16px Hlv16,Arial;line-height:19px;text-align:center}
+.v3p h2{margin:0 0 10px;font:13px Hlv13,Arial;line-height:16px;text-align:center}
+.v3p p{margin:0 0 11px}
+.v3p img.hw{vertical-align:middle;max-width:100%;height:auto}
+.v3f{width:100%;border-collapse:collapse;border:2px solid #222;margin:0 0 10px}
+.v3f td,.v3f th{border:1px solid #333;padding:2px 5px 3px;vertical-align:top;text-align:left}
+.v3f th{font:bold 11px Hlv11,Arial;line-height:13px;background:#dcd8ca}
+.v3f .l{display:block;font:11px Hlv11,Arial;line-height:12px;color:#333}
+.v3f .e{height:21px}
+.v3s{font:11px Hlv11,Arial;line-height:14px;color:#333}
+.v3k{background:#0c0c0c;color:#0c0c0c;padding:0 2px}
+.v3q{width:100%;border-collapse:collapse}
+.v3q td{padding:0 6px 5px 0;vertical-align:top}
+.v3q td.w{width:1%;white-space:nowrap}
+.v3n{width:660px;margin:0 auto 34px;background:#d8d4c4;border:2px outset #eee;font:11px Hlv11,Arial;line-height:18px;text-align:center;color:#222;box-sizing:border-box;padding:1px 6px}
+.v3ph{border:7px solid #fbfaf5;outline:1px solid #777;display:block;margin:8px auto 4px;max-width:92%;height:auto}
+.v3r{text-align:right}.v3c{text-align:center}
+.v3tab{width:100%;border-collapse:collapse;border-top:1px dashed #555}
+.v3tab td{border-left:1px dashed #555;font:bold 11px Hlv11,Arial;line-height:13px;text-align:center;padding:5px 1px;width:10%}
+@media (max-width:779px){.v3w,.v3n{width:auto;margin-left:4px;margin-right:4px}.v3p{padding:14px 8px 18px 26px;background-position:-8px 0}.v3p.nh{padding-left:10px}.v3f td,.v3f th{padding:2px 3px}.v3f td{font:11px Hlv11,Arial;line-height:13px}.v3f .l{letter-spacing:-.3px}.v3f.sm td:first-child{white-space:nowrap}
+.v3f.ev,.v3f.ev tbody,.v3f.ev tr{display:block}.v3f.ev tr{border-bottom:1px solid #333;padding:2px 0}.v3f.ev th,.v3f.ev td{display:inline-block;border:0;vertical-align:top;margin-right:5px}.v3f.ev img.hw{max-width:none}}

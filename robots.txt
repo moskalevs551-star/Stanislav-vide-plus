@@ -3,7 +3,9 @@ User-agent: *
 Disallow: /_private/
 Disallow: /_logs/
 Disallow: /old/1999/
-Disallow: /numbers.html
+Disallow: /numbers
 Disallow: /dave/
 # вот это не я добавил:
 Disallow: /ring/8/
+
+Sitemap: https://roshtapes.com/sitemap.xml

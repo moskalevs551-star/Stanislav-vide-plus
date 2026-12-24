@@ -32,14 +32,8 @@ FX.crtoff = function (sc, done) {
 FX.cursor = function (sc, x, y) { var c = PS.el('img', 'position:fixed;z-index:9650;pointer-events:none;width:12px;height:19px;left:' + x + 'px;top:' + y + 'px;transition:left .9s cubic-bezier(.3,.1,.3,1),top .9s cubic-bezier(.4,0,.3,1)'); c.src = I('d/cur.gif'); sc.node(c); c.go = function (nx, ny, ms) { c.style.transitionDuration = (ms || 900) + 'ms'; c.style.left = nx + 'px'; c.style.top = ny + 'px'; }; return c; };
 FX.mouse = { x: innerWidth / 2, y: innerHeight / 2, t: Date.now() };
 addEventListener('mousemove', function (e) { FX.mouse.x = e.clientX; FX.mouse.y = e.clientY; FX.mouse.t = Date.now(); }, { passive: true });
-/* ---------- фигура: длинный силуэт на канвасе, бежит или стоит ---------- */
-var FG = FX.fig = new Image(); FG.src = I('cam/fig.webp');
-FX.figure = function (x, cx, foot, h, ph, o) {
-  o = o || {}; if (!FG.naturalWidth) { FG.addEventListener('load', function () { FX.figure(x, cx, foot, h, ph, o); }, { once: true }); return; }
-  var k = h * 1.06 / 360, s = Math.sin(ph || 0); x.save(); x.translate(cx, foot - Math.abs(s) * h * .02); x.rotate(s * .045); x.imageSmoothingEnabled = true; x.drawImage(FG, -101 * k, -360 * k, 191 * k, 360 * k);
-  if (o.eyes) { x.fillStyle = x.shadowColor = o.eyes; x.shadowBlur = 16 * k; [[88, 51], [112, 51]].forEach(function (e) { x.beginPath(); x.arc((e[0] - 101) * k, (e[1] - 360) * k, Math.max(.7, 2.6 * k), 0, 7); x.fill(); }); }
-  x.restore();
-};
+/* фигуры на экране нет и не будет: вклеенный силуэт смешной, а не страшный. вызовы убрать вместе со старыми событиями */
+FX.fig = { naturalWidth: 0, addEventListener: function () {} }; FX.figure = function () {};
 /* ---------- страница показывает свой код ---------- */
 FX.source = function (sc, ms, notes) {
   var h = PS.$('#page').innerHTML.replace(/\n\s*\n/g, '\n').slice(0, 9000).split('\n'), l = FX.layer(sc, 'background:#fff;color:#000;overflow:hidden;font:13px Cour13,monospace;line-height:16px;white-space:pre;padding:6px'), out = [];
@@ -59,7 +53,7 @@ FX.fall = function (sc, sel, done) {
 FX.garble = function (s, k, voc) {
   var w = s.split(' '), o = []; for (var i = 0; i < w.length; i++) { var q = Math.random(), x = w[i]; if (q < k * .1 && o.length) o.push(o[o.length - 1]); else if (q < k * .2 && i + 1 < w.length) { var t = w[i]; w[i] = w[i + 1]; w[i + 1] = t; x = w[i]; } else if (q < k * .34 && voc) x = PS.pick(voc); else if (q < k * .44) x = x.slice(0, Math.max(1, Math.floor(x.length * .6))); else if (q < k * .5 && k > .5) continue; o.push(x); } return o.join(' ');
 };
-FX.VOC = 'брат лето сайт каникулы огонь медведь дом комната коридор кровать тарелка счётчик Бейгл мама школа фотка кадр два раз пять дверь торт корона'.split(' ');
+FX.VOC = PS.t('brother summer site snow bear house room hallway bunk plate counter Bagel mom school picture frame two one five door cake stool'.split(' '), 'брат лето сайт каникулы медведь дом комната коридор кровать тарелка счётчик Бейгл мама школа фотка кадр два раз пять дверь торт стульчик'.split(' '));
 /* ---------- выглядывает из-за края ---------- */
 FX.peek = function (sc, src, w, side, hold, done) {
   var g = side === 'right' ? 1 : -1, e = PS.el('img', 'position:fixed;z-index:9600;pointer-events:none;width:' + w + 'px;bottom:' + PS.ri(30, 120) + 'px;' + side + ':0;transform:translateX(' + 104 * g + '%);filter:brightness(.55);transition:transform 2.6s ease-in-out'); e.src = src; sc.node(e);
@@ -67,7 +61,7 @@ FX.peek = function (sc, src, w, side, hold, done) {
 };
 /* ---------- ICQ ---------- */
 FX.icq = function (sc, who, txt, o) {
-  o = o || {}; PS.$$('.icq').forEach(function (x) { x.remove(); }); var w = PS.el('div', 'position:fixed;right:10px;bottom:32px;width:230px;z-index:9550;background:#d4e8d4;border:2px outset #fff;color:#000;font:11px Hlv11,Arial;line-height:14px', '<div style="background:#1a6b1a;color:#fff;padding:2px 4px;font-weight:bold"><img src="' + I('g/icq_flower.gif') + '" width="14" height="14" align="left" style="margin-right:4px">' + PS.esc(who) + '<span style="float:right;cursor:default" class="x">x</span></div><div style="padding:6px;min-height:30px" class="t"></div><div style="padding:2px 6px 6px;text-align:right"><button type="button" style="font:11px Hlv11">' + (o.b || 'Закрыть') + '</button></div>');
+  o = o || {}; PS.$$('.icq').forEach(function (x) { x.remove(); }); var w = PS.el('div', 'position:fixed;right:10px;bottom:32px;width:230px;z-index:9550;background:#d4e8d4;border:2px outset #fff;color:#000;font:11px Hlv11,Arial;line-height:14px', '<div style="background:#1a6b1a;color:#fff;padding:2px 4px;font-weight:bold"><img src="' + I('g/icq_flower.gif') + '" width="14" height="14" align="left" style="margin-right:4px">' + PS.esc(who) + '<span style="float:right;cursor:default" class="x">x</span></div><div style="padding:6px;min-height:30px" class="t"></div><div style="padding:2px 6px 6px;text-align:right"><button type="button" style="font:11px Hlv11">' + (o.b || PS.t('Close', 'Закрыть')) + '</button></div>');
   w.className = 'icq'; sc.node(w); PS.$('.t', w).textContent = txt; A.sfx('msg', { vol: .5 }); var c = function () { w.remove(); if (o.on) o.on(); }; PS.$('button', w).onclick = c; PS.$('.x', w).onclick = c; if (o.ms !== 0) sc.to(function () { w.remove(); }, o.ms || 14000); return w;
 };
 })();

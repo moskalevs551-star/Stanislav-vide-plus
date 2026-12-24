@@ -17,13 +17,13 @@ function far(sc, h, ms) { var f = face('base', 'position:fixed;z-index:9620;poin
 /* имя, сказанное вслух. считается по всему сайту, а не по странице */
 PS.callYo = function (sc) {
   S.yo = (S.yo || 0) + 1; PS.save(); var n = S.yo % 3;
-  if (n === 1) { A.sfx('yolamp', { vol: .4 }); A.duck(.2, 6000); far(sc, 26, 7000); PS.status('раз'); }
-  else if (n === 2) { A.sfx('yonear', { vol: .5 }); A.duck(.03, 12000); var d = FX.layer(sc, 'background:#000;opacity:.72;z-index:9610;pointer-events:none'); far(sc, 150, 6000); PS.status('не надо'); sc.to(function () { d.remove(); }, 6000); }
+  if (n === 1) { A.sfx('yolamp', { vol: .4 }); A.duck(.2, 6000); far(sc, 26, 7000); PS.status(PS.t('one', 'раз')); }
+  else if (n === 2) { A.sfx('yonear', { vol: .5 }); A.duck(.03, 12000); var d = FX.layer(sc, 'background:#000;opacity:.72;z-index:9610;pointer-events:none'); far(sc, 150, 6000); PS.status(PS.t('dont', 'не надо')); sc.to(function () { d.remove(); }, 6000); }
   else { A.music(null, { fade: .4 }); A.sfx('yolamp', { vol: .6 }); var l = FX.layer(sc, 'background:#000;z-index:9940'); PS.status(''); sc.to(function () { scream(sc, function () { l.remove(); PS.flag('yo3', (S.flags.yo3 || 0) + 1); PS.flag('quiet', Date.now() + 9e4); }); }, rand(2600, 4600)); }
 };
 ['ёши', 'еши', 'есши', 'yoshie', 'кимура', 'kimura'].forEach(function (w) { PS.codes[w] = function (sc) { PS.callYo(sc); }; });
 
-ev('yo-corridor', 2, 7, 2, 's', function (p) { return p.name === 'southpark'; }, function () { var b = $('#bus'); if (b) { b.src = I('yo/far.jpg'); FX.swap(/Можете посчитать\./, 'Можете посчитать. И посмотрите, кто в конце коридора.'); } });
+ev('yo-corridor', 2, 7, 2, 's', function (p) { return p.name === 'southpark'; }, function () { var b = $('#bus'); if (b) { b.src = I('yo/far.jpg'); FX.swap(PS.t(/You can count them\./, /Можете посчитать\./), PS.t('You can count them. And look who is at the end of the hallway.', 'Можете посчитать. И посмотрите, кто в конце коридора.')); } });
 ev('yo-photo', 2, 6, 3, 't', function () { return !!$('#page img[data-f]'); }, function (sc) {
   var L = $$('#page img[data-f]').filter(FX.visible); if (!L.length) return; var i = pick(L), r = i.getBoundingClientRect(), h = r.height * .15, f = face('base', 'position:absolute;pointer-events:none;height:' + h + 'px;left:' + (r.left + scrollX + r.width * rand(.3, .7)) + 'px;top:' + (r.top + scrollY + r.height * rand(.24, .42)) + 'px;filter:brightness(.6) blur(.5px);opacity:0;transition:opacity 5s'); sc.node(f); sc.to(function () { f.style.opacity = .95; }, 60);
   sc.on(i, 'mouseenter', function () { f.remove(); A.sfx('yolamp', { vol: .25 }); });
@@ -33,6 +33,6 @@ ev('yo-closer', 3, 6, 1, 'h', function () { return true; }, function (sc, done) 
   A.music(null, { fade: 1 }); A.sfx('yolamp', { vol: .6 }); var l = FX.layer(sc, 'background:#000;z-index:9930;cursor:none'), f = face('base', 'position:absolute;left:50%;top:44%;height:14px;transform:translate(-50%,-50%);filter:brightness(.75)'), k = 0, H = [14, 26, 52, 110, 230], x = 0, y = 0, lk = 0, over = false; l.appendChild(f); A.ambient('hum', .25, 1);
   function step() { if (over || sc.dead || Date.now() - lk < 1300) return; lk = Date.now(); k++; if (k >= H.length) { over = true; A.ambient('hum', 0, .1); f.remove(); sc.to(function () { scream(sc, function () { l.remove(); done(); }); }, 1700); return; } f.style.visibility = 'hidden'; A.sfx('yonear', { vol: .1 + k * .1, dur: 1.2 }); sc.to(function () { f.style.height = H[k] + 'px'; f.style.visibility = ''; }, 260); }
   sc.to(function () { lk = Date.now(); sc.on(document, 'mousemove', function (e) { if (Math.hypot(e.clientX - x, e.clientY - y) > 40) { x = e.clientX; y = e.clientY; step(); } }); sc.on(document, 'keydown', step); sc.on(document, 'pointerdown', step); }, 1800);
-  sc.to(function () { if (!over && k === 0) { over = true; l.remove(); A.ambient('hum', 0, 1); PS.win({ title: 'roshtapes', icon: 'info', body: 'ты не шевелился. правильно.' }); done(); } }, 16000);
+  sc.to(function () { if (!over && k === 0) { over = true; l.remove(); A.ambient('hum', 0, 1); PS.win({ title: 'roshtapes', icon: 'info', body: PS.t('you didnt move. good.', 'ты не шевелился. правильно.') }); done(); } }, 16000);
 });
 })();
