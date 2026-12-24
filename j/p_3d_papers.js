@@ -108,6 +108,5 @@ PS.init.d3_close = function (sc) {
   }
   if (!fin) { R.forEach(function (r) { r.disabled = true; }); b.disabled = true; } else { $('#cln').style.display = 'none'; if (m.close) stat(m.close); }
   sc.on(b, 'click', function () { var c = R.filter(function (r) { return r.checked; })[0]; if (!c || m.close) return; m.close = +c.value; m.ct = Date.now(); PS.save(); PS.db.inc('close/' + m.close).catch(function () {}).then(function () { stat(m.close); }); });
-  sc.on($('#cfb'), 'click', function () { $('#cff').style.display = $('#cff').style.display === 'none' ? '' : 'none'; });
 };
 })();

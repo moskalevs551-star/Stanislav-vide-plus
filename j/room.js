@@ -201,7 +201,6 @@ PS.init.end = function (sc) {
   css(); var F = S.flags, n = F.lastend || 0, e = $('#end'); if (!e) return; if (!n) { PS.go(PS.lr + 'home.html'); return; } var ends = F.ends || {};
   $('#e8c').innerHTML = [1, 2, 3, 4, 5].map(function (i) { return '<span style="color:' + (i === n ? '#fff' : ends[i] ? '#a99a5c' : '#333') + '">' + i + '</span>'; }).join(' &nbsp; ');
   try { PS.db.get('ends').then(function (o) { var k = (o && o[n]) || 0, m = $('#e8s'); if (m && k > 1) m.textContent = T('same answer as you: ', 'ответили так же: ') + (k - 1); }).catch(function () {}); } catch (x) {}
-  sc.on($('#e8f'), 'click', function () { $('#e8t').style.display = ''; this.style.display = 'none'; });
   sc.on($('#e8w'), 'click', function (v) { v.preventDefault(); v.stopPropagation(); if (this.dataset.s) { PS.wipe(); location.href = PS.lr + 'index.html'; return; } this.dataset.s = 1; this.textContent = T('forget everything? click again', 'точно всё забыть? ещё раз'); });
 };
 })();
