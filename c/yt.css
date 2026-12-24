@@ -18,6 +18,8 @@ body.yt{padding-top:32px}
 .yt #rtb a,.yt #rtb a:visited{display:inline-block;height:30px;padding:0 14px;background:#ffd000;color:#000;text-decoration:none;font-size:13px}.yt #rtb a:hover{background:#c00;color:#fff}
 .yt #rtb span{margin-left:14px}
 @media (max-width:599px){.yt #rtb span{display:none}.yt #rtb a{display:block;text-align:center}}
+/* мясной логотип бьётся, как сердце */
+.yt .mti.beat{animation:mtb 1.35s ease-in-out infinite}@keyframes mtb{0%,40%,100%{transform:scale(1)}12%{transform:scale(1.045)}22%{transform:scale(1)}30%{transform:scale(1.025)}}
 /* шапка */
 .yt #mh{width:875px;margin:15px 0 12px}
 .yt #mh .lg{float:left;margin:1px 50px 6px 0;width:132px;height:63px}.yt #mh .lg img{display:block}

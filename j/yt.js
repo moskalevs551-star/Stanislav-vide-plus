@@ -377,6 +377,16 @@ function spoil(n) {
   if (n > 2) { root.style.filter = 'grayscale(' + (n === 3 ? .4 : .85) + ')'; A.ambient('hum', n === 3 ? .05 : .1, 3); }
   if (n > 3) { document.title = 'YouTube -'; document.body.style.background = root.style.background = '#d8d6d0'; sc.add(function () { document.body.style.background = ''; }); $$('#yt .nt a, #yt .gc a.b, #yt .pv a.b, #yt .ti h3 a, #yt h1').forEach(function (x) { x.innerHTML = '&nbsp;'; }); PS.status(''); }
 }
+/* ---------- логотип ----------
+   Заказчик, 24.12: «если нажимать на лого ютуба, он становится мясным, постепенно, штук 10 нажатий, не сразу». Стадию помнит вкладка. Картинки делает tools/make_yt_meat.py */
+function meat(hit) {
+  var i = $('#mh .lg img, #mh .ls img'), n = 0; if (!i || S.flags.calm) return; try { n = +sessionStorage.getItem('ytm') || 0; if (hit) sessionStorage.setItem('ytm', n = Math.min(10, n + 1)); } catch (e) {} if (!n) return;
+  var s = i.closest('.ls') ? 'logo_s' : 'logo', w = s === 'logo' ? 123 : 103, h = s === 'logo' ? 63 : 37, p = i.parentNode, d = $('.mti', p), nx = new Image();
+  if (!d) { i.style.visibility = 'hidden'; p.style.position = 'relative'; d = PS.el('img', 'position:absolute;left:-8px;top:-8px;max-width:none;border:0'); d.className = 'mti noslow'; d.alt = 'YouTube'; d.width = w + 16; d.height = h + 22; p.appendChild(d); }
+  d.src = UI + 'meat/' + s + '_' + n + '.png'; if (n < 10) nx.src = UI + 'meat/' + s + '_' + (n + 1) + '.png'; d.classList.toggle('beat', n > 7);
+  if (n > 5) { var b = $('#mtb') || sc.node(PS.el('div', 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;background:url(' + UI + 'meat/tile.jpg)')); b.id = 'mtb'; b.style.opacity = (n - 5) / 5; root.style.background = '#fff'; root.style.boxShadow = '0 0 0 12px #fff'; }
+  if (hit) { A.sfx('chew', { vol: .05 + n * .018, dur: .45, low: 700 + n * 90, rate: PS.rand(.8, 1) }); d.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + (1 + n * .008) + ',' + (1 - n * .012) + ')' }, { transform: 'scale(1)' }], 260); }
+}
 /* ---------- люди ---------- */
 P.user = function () {
   if (arg('u') === '666') { nobody(); return; }
@@ -427,7 +437,9 @@ PS.init.yt = function (sc0) {
   if (nr > 1) spoil(nr);
   root.classList.add('on'); if (ys) scrollTo(0, ys);
   sc.on(root, 'submit', function (e) { var f = e.target; if (!f.dataset.f) return; e.preventDefault(); A.sfx('click', { vol: .3 }); PS.go(U('results.html?q=' + encodeURIComponent(f.q.value.trim()) + (f.t.value ? '&t=' + f.t.value : ''))); });
+  meat();
   sc.on(root, 'click', function (e) {
+    if (e.target.closest('.lg, .ls') && !e.ctrlKey && !e.metaKey) { meat(1); if (k === 'home') { e.preventDefault(); e.stopPropagation(); return; } }          /* дома логотип никуда не ведёт, только мясо */
     var q = e.target.closest('[data-q]'); if (q) { e.preventDefault(); e.stopPropagation(); var i = Y.q.indexOf(q.dataset.q); if (i < 0) Y.q.push(q.dataset.q); else Y.q.splice(i, 1); Y.q = Y.q.slice(-30); PS.save(); $$('[data-q="' + q.dataset.q + '"]').forEach(function (x) { x.src = UI + (i < 0 ? 'plus1' : 'plus') + '.png'; }); if (page.quick) page.quick(); return; }
     var h = e.target.closest('a[href^="#"]'); if (h && jump(h.getAttribute('href'))) { e.preventDefault(); return; }          /* якоря прокручивают, а не открывают страницу заново */
     var x = e.target.closest('[data-y]'); if (!x) return; e.preventDefault(); var d = x.dataset;
