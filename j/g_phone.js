@@ -17,7 +17,7 @@ PS.init.g_phone = function (sc) {
   sc.add(function () { if (humm) humm.stop(); if (ringH) ringH.stop(); });
   function press() { if (g.st !== 'run' || done || hold) return; if (off) { G.snd('busy', .16, 1, .5); return; } hold = 1; dial = .55; hum(1); }
   function release() { if (!hold) return; hold = 0; rate = 0; dial = 0; hum(0); if (g && g.st === 'run' && !done) G.snd('pickup', .16, 1.4, .3); }
-  function shoo() { if (g.st === 'run' && dog) { dog = 0; dogT = PS.rand(17, 28); G.snd('dogs', .2, 1.3, .35); say(T('bagel moved four inches', 'бейгл отодвинулся на десять сантиметров'), 1.8); } }
+  function shoo() { if (g.st === 'run' && dog) { dog = 0; dogT = PS.rand(17, 28); G.snd('bark2', .16, 1.3); say(T('bagel moved four inches', 'бейгл отодвинулся на десять сантиметров'), 1.8); } }
   function away() { mom = 'away'; lit = 0; wob = 0; off = 0; var k = pct / 100; mt = PS.rand(3.4 - k * 1.6, 8.4 - k * 4); }
   function come() { mom = 'steps'; vis++; var k = pct / 100; mt = PS.rand(1.9 - k * .75, 2.7 - k * 1.1); md = 0; G.snd('stairs', 0, 1, .1); }
   function caught() {

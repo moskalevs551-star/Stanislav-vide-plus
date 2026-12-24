@@ -81,7 +81,7 @@ body.yt{background:#fff;color:#000;font:12px Arial,Helvetica,sans-serif;min-widt
 .yt #wt{font-size:18px;font-weight:bold;margin:10px 0 5px;clear:both}
 .yt #wl{float:left;width:480px}.yt #wr{float:right;width:360px}
 .yt #pl{position:relative;width:480px;height:385px;background:#000}
-.yt #sc{position:absolute;left:0;right:0;top:0;bottom:32px;background:#000;overflow:hidden;color:#fff;cursor:pointer}
+.yt #sc{position:absolute;left:0;right:0;top:0;bottom:0;background:#000;overflow:hidden;color:#fff;cursor:pointer}
 .yt #sc iframe,.yt #sc canvas{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block}
 .yt #sc .po{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:block}
 .yt #sc .bg{position:absolute;left:50%;top:50%;margin:-26px 0 0 -36px}

@@ -10,7 +10,7 @@ var PS = window.PS, S = PS.S, A = PS.au, FX = PS.fx, T = PS.t, $ = PS.$, $$ = PS
 var TR = { home: 'leisurely_voice.xm', games: 'keygen_wraith.xm', hl: 'war_path.xm', hawks: 'the_hawks_claw.mod', pink: 'peachy_chip.xm', cs: 'hellrock.it', jess: 'lost_without.xm', ghosttown: 'ghosttown.xm', party: 'evil_amusement_park.it', basement: 'basement_theme.mptm', burbs: 'burbs.xm', snow: 'sleepy_snow.xm', danny: 'little_danyjel.it', comingback: 'comingback.it', addict: 'internet_addict.xm', momtown: 'momhometown.mod', what: 'what_did_they_do_to_you.xm', keygen: 'keygen_9000.xm', summer: 'summer.it', midnight: 'midnightcry.it', dog: 'happyhop.xm', r_strange: 'static86 - strange_summer.it', r_robot: 'static86 - inside_the_robot.it', r_young: 'static86 - when_you_were_young.it', r_lonely: 'static86 - darklonely.it', ufo: 'chasingufo.xm' };
 for (var k in TR) PS.tracks[k] = TR[k];
 /* эти чужие события больше не берём: лица поверх фото, крики, пульс */
-var OUT = { 'yo-photo': 1, 'yo-corridor': 1, 'n-far': 1, 'n-sob': 1, 'n-heart': 1, 'n-radio': 1 };
+var OUT = { 'yo-photo': 1, 'yo-corridor': 1, 'track-name': 1, 'status': 1, 'hover-again': 1, 'n-far': 1, 'n-sob': 1, 'n-heart': 1, 'n-radio': 1 };
 E.push = function () { for (var i = 0; i < arguments.length; i++) if (!OUT[arguments[i].id]) Array.prototype.push.call(E, arguments[i]); return E.length; };
 function ev(id, d, w, max, kind, fam, on, run) { E.push({ id: id, d: d, w: w, max: max, kind: kind, fam: fam, on: on, run: run }); }
 

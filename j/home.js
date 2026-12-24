@@ -58,10 +58,10 @@ PS.init.home2 = function (sc) {
   if (!still) (function loop() { sc.to(function () { track(); loop(); }, rand(6000, 15000)); })();
 
   /* ---- bagel. he runs on the sign ---- */
-  var dog = $('#h-dog'), DOG = T(['AROO', 'hey thats my sock', 'BAGEL NO', 'good boy'], ['АУУ', 'эй это мой носок', 'БЕЙГЛ ФУ', 'хороший пёс']), dn = 0;
+  var dog = $('#h-dog'), DOG = T(['AROO', 'hey thats my sock', 'BAGEL NO', 'good boy'], ['АУУ', 'эй это мой носок', 'БЕЙГЛ ФУ', 'хороший пёс']), dn = 0, bk = null;
   function side() { return innerWidth < 780 ? 0 : Math.max(0, (innerWidth / PS.z - 780) / 2); }
   function run() { if (still || document.hidden) return; var w = side(), W = innerWidth < 780 ? innerWidth / PS.z : 780; dog.style.display = 'block'; var a = dog.animate([{ left: W + 10 + w + 'px' }, { left: -150 - w + 'px' }], { duration: (W / 780) * 5600 + w * 9, easing: 'steps(' + Math.round(46 + w / 14) + ')' }), b = sc.iv(function () { dog.style.marginTop = dog.style.marginTop === '-7px' ? '0' : '-7px'; }, 130); a.onfinish = function () { clearInterval(b); dog.style.display = 'none'; }; }
-  sc.on(dog, 'click', function () { sfx('dogs', { vol: .3, dur: 1.2 }); PS.status(DOG[dn++ % DOG.length]); });
+  sc.on(dog, 'click', function () { if (bk) bk.stop(); bk = sfx('bark' + (dn % 3 + 1), { vol: .34 }); PS.status(DOG[dn++ % DOG.length]); });
   (function again(ms) { sc.to(function () { run(); again(rand(30000, 55000)); }, ms); })(9000);
 
   /* ---- sky ---- */
@@ -101,7 +101,7 @@ PS.init.home2 = function (sc) {
   var dw = $('#hm-dw'); function tick() { var d = new Date(PS.ohio().getTime() - 7 * 6e4); dw.textContent = (d.getHours() % 12 || 12) + ':' + PS.pad(d.getMinutes()); } if (dw) { tick(); sc.iv(tick, 5000); }
 
   /* ---- what the walkman says ---- */
-  var np = $('#hm-np'), eq = $('#hm-eq'); function playing() { var t = $('#trk'), x = t ? t.textContent.replace(/^\W+/, '').trim() : ''; np.textContent = x || T('(nothing)', '(тишина)'); } if (np) { playing(); sc.iv(playing, 2000); }
+
 
   /* ---- 12:00 ---- */
   var tw = $('#hm-12'); if (tw && !still) sc.iv(function () { tw.style.visibility = tw.style.visibility === 'hidden' ? 'visible' : 'hidden'; }, 640);

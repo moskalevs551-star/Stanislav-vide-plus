@@ -141,7 +141,7 @@ A.sfx = function (n, o) {
     if (h.dead) return; var c = A.ctx, s = c.createBufferSource(), g = c.createGain(), last = g; s.buffer = b; s.playbackRate.value = o.rate || 1; s.loop = !!o.loop; g.gain.value = o.vol == null ? .6 : o.vol;
     s.connect(g); if (c.createStereoPanner && o.pan) { var p = c.createStereoPanner(); p.pan.value = o.pan; g.connect(p); last = p; }
     if (o.low) { var f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.low; last.connect(f); last = f; }
-    last.connect(A.fx); s.start(c.currentTime + (o.delay || 0), o.at || 0); if (o.dur) s.stop(c.currentTime + (o.delay || 0) + o.dur); h.s = s; h.g = g; if (o.end) s.onended = o.end;
+    last.connect(A.fx); var t0 = c.currentTime + (o.delay || 0); s.start(t0, o.at || 0); if (o.dur) { var t1 = t0 + o.dur, fd = Math.min(.15, o.dur * .35); g.gain.setValueAtTime(g.gain.value, t1 - fd); g.gain.linearRampToValueAtTime(0, t1); s.stop(t1 + .01); } h.s = s; h.g = g; if (o.end) s.onended = o.end;
   }).catch(function () {});
   return h;
 };
@@ -218,13 +218,12 @@ PS.act = {
 
 /* ---------- нижняя рамка ---------- */
 function bar() {
-  if (PS.$('#bar')) return; var b = PS.el('div'); b.id = 'bar';
+  if (PS.$('#bar')) return; var b = PS.el('div'); b.id = 'bar'; S.mute = S.stop = 0;      /* кнопок больше нет: кто когда-то выключил звук, иначе не включил бы */
   b.innerHTML = '<button type="button" id="b-play" title="play">&#9658;</button><button type="button" id="b-stop" title="stop">&#9632;</button><button type="button" id="b-snd">' + T('sound', 'звук') + '</button><span class="f" id="trk">&#9835;</span><span class="f" id="st">' + T('Done', 'Готово') + '</span>';
   document.body.appendChild(b);
-  PS.$('#b-play').onclick = function () { S.stop = 0; var p = PS.page; A.unlock(); if (A.cur) return; A.music(p.music, { force: 1 }); };
+  PS.$('#b-play').onclick = function () { S.stop = 0; var p = PS.page; A.unlock(); if (A.cur) return; if (p.music) A.music(p.music, { force: 1 }); else PS.status(T('nothing to play', 'играть нечего')); };
   PS.$('#b-stop').onclick = function () { S.stop = 1; A.music(null); PS.save(); if (PS.fire) PS.fire('musicstop'); };
   PS.$('#b-snd').onclick = function () { S.mute = S.mute ? 0 : 1; if (A.ctx) ramp(A.master.gain, S.mute ? 0 : S.vol, .1); this.style.textDecoration = S.mute ? 'line-through' : ''; PS.save(); };
-  if (S.mute) PS.$('#b-snd').style.textDecoration = 'line-through';
 }
 
 /* ---------- общие штуки на страницах ---------- */

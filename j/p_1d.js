@@ -43,9 +43,6 @@ PS.init.d1_music = function (sc) {
 };
 
 /* ---------- downloads: everything in here is a real file and it is really ours ---------- */
-var SM = 'smile happy grin lol rofl headbang banghead sleep eek cool mad rage sick puke wave crazy vampire alien fire rootbeer wink tongue sad cry huh rolleyes blush sign yes no zip love nerd pirate robot pumpkin ghost zombie spin typing party shifty look hi hello'.split(' ').map(function (n) { return 's/smile/sm_' + n + '.gif'; });
-var PT = 'p01_cereal p02_skate p03_snow p04_sleep p05_remote p06_pc p07_candle p08_space p09_bus p10_hi p11_bagel p12_bone p13_sockdog p14_aroo p15_lambda p16_helmet p17_pizza p18_toaster p19_coaster p20_snowman p21_pumpkin p22_chair p23_cake p24_fridge p25_door p26_tv p27_vhs p28_track p29_modem p30_soda p31_dino p32_ufo p33_sock p34_bunk p35_bulb p36_pad'.split(' ').map(function (n) { return 's/paint/' + n + '.gif'; });
-var BT = '486 56k 800x600 antiaol any bear5 cable5 cheats club5 construction cs ctrld dreamcast email guestbook halflife halo hamsters html im midi monitor noframes nospam notepad sk8 svp top50 winamp y2k'.split(' ').map(function (n) { return 's/blink/bt_' + n + '.gif'; });
 function day() { var d = new Date(); return PS.ru ? PS.pad(d.getDate()) + '.' + PS.pad(d.getMonth() + 1) + '.' + d.getFullYear() : PS.pad(d.getMonth() + 1) + '/' + PS.pad(d.getDate()) + '/' + d.getFullYear(); }
 var TXT = {
   readme: function () { return T([
@@ -98,7 +95,7 @@ var TXT = {
   cheats: function () { return T(['CHEATS, the whole page as a text so you can print it', 'and hide it in your math book'], ['ЧИТЫ, вся страница текстом, чтобы распечатать', 'и спрятать в учебник']).concat(['', 'HALF-LIFE   -console, sv_cheats 1, god, noclip, notarget, impulse 101', 'DOOM        IDDQD  IDKFA  IDCLIP', 'QUAKE III   \\devmap, \\god, \\give all', 'THPS 3      YOHOMIES', T('RE 2        controls screen, on AUTO, hold R1, square x10', 'RE 2        экран управления, на AUTO держать R1, квадрат x10'), T('RCT         rename a guest MELANIE WARN', 'RCT         переименовать гостя в MELANIE WARN'), '']); }
 };
 var F = {
-  readme: ['readme.txt', TXT.readme], bagel: ['bagel_wallpaper.jpg', 'p/1d_bagel800.jpg'], lake: ['lake_wallpaper.jpg', 'p/1d_lake800.jpg'], stick: ['danny_stickers.zip', PT], smile: ['smileys.zip', SM], butt: ['buttons.zip', BT],
+  readme: ['readme.txt', TXT.readme], bagel: ['bagel_wallpaper.jpg', 'p/1d_bagel800.jpg'], lake: ['lake_wallpaper.jpg', 'p/1d_lake800.jpg'],
   bark: ['bagel.mp3', '../a/s/dogfar.mp3'], timer: ['hl2_timer.txt', TXT.timer], cheats: ['cheats.txt', TXT.cheats], away: ['away_messages.txt', TXT.away], excuse: ['excuse_note.txt', TXT.excuse], kevin: ['New_Folder.zip', []]
 };
 function get(p) { return fetch(new URL(PS.root + 'img/' + p, location.href).href).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Uint8Array(b); }); }
@@ -113,9 +110,9 @@ function zip(L) {
 PS.d1zip = zip; PS.d1bytes = bytes;
 function save(name, b) { var ty = /\.txt$/.test(name) ? 'text/plain' : /\.zip$/.test(name) ? 'application/zip' : /\.gif$/.test(name) ? 'image/gif' : /\.mp3$/.test(name) ? 'audio/mpeg' : 'image/jpeg', u = URL.createObjectURL(new Blob([b], { type: ty })), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 20000); }
 PS.act.d1dl = function (a) {
-  var k = a.dataset.f, sc = PS.sc, nm = k === 'all' ? 'roshtapes_all.zip' : F[k][0], w = PS.win({ sc: sc, title: T('File Download', 'Загрузка файла'), w: 310, snd: 0, btn: [T('Cancel', 'Отмена')], on: function () { off = 1; }, body: '<div class="nx"><b>' + nm + '</b></div>' + T('from roshtapes', 'с roshtapes') + '<div style="border:2px inset #fff;background:#fff;height:14px;margin:8px 0"><div id="d1pb" style="background:#000080;height:14px;width:0"></div></div><span id="d1pt">0%</span>' }), p = 0, off = 0, bar = $('#d1pb', w), tx = $('#d1pt', w), got = null;
+  var k = a.dataset.f, sc = PS.sc, nm = F[k][0], w = PS.win({ sc: sc, title: T('File Download', 'Загрузка файла'), w: 310, snd: 0, btn: [T('Cancel', 'Отмена')], on: function () { off = 1; }, body: '<div class="nx"><b>' + nm + '</b></div>' + T('from roshtapes', 'с roshtapes') + '<div style="border:2px inset #fff;background:#fff;height:14px;margin:8px 0"><div id="d1pb" style="background:#000080;height:14px;width:0"></div></div><span id="d1pt">0%</span>' }), p = 0, off = 0, bar = $('#d1pb', w), tx = $('#d1pt', w), got = null;
   A.sfx('hdd', { vol: .2, dur: 1.4 });
-  (k === 'all' ? Promise.all(Object.keys(F).map(function (q) { return bytes(q).then(function (b) { return [F[q][0], b]; }); })).then(zip) : bytes(k)).then(function (b) { got = b; }).catch(function () { tx.textContent = T('Transfer interrupted. somebody picked up the phone', 'Обрыв. кто-то снял трубку'); off = 1; });
+  bytes(k).then(function (b) { got = b; }).catch(function () { tx.textContent = T('Transfer interrupted. somebody picked up the phone', 'Обрыв. кто-то снял трубку'); off = 1; });
   (function step() { if (off) return; p = Math.min(p + PS.ri(5, 17), got ? 100 : 97); bar.style.width = p + '%'; tx.textContent = p + '%'; if (p >= 100) { off = 1; save(nm, got); tx.textContent = T('Done. ', 'Готово. ') + (got.length < 1024 ? got.length + T(' bytes', ' байт') : Math.round(got.length / 1024) + T(' KB', ' КБ')); $('.bt button', w).textContent = 'OK'; return; } sc.to(step, 170); })();
 };
 })();

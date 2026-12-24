@@ -22,7 +22,7 @@ PS.init.g_bagel = function (sc) {
   function jump() { if (g.st !== 'run') return; var f = floorY(); if (y <= f + .5) { v = 400; hold = 1; buf = -1; G.snd('ding', .1, 1.5); puff(4); } else buf = t; }
   function puff(n) { while (n--) dust.push({ x: DX + PS.rand(10, 50), y: GY - 3 - y, t: 0 }); }
   function aroo() {
-    if (g.st !== 'run' || ch5 < 5 || barkT > 0) return; ch5 -= 5; barkT = .75; gap = Math.min(150, gap + 62); G.snd('dogs', .5, 1, .9); pop(T('AROOOO!!', 'АУУУУ!!'), DX + 60, GY - 78 - y, '#fff'); g.shake(4);
+    if (g.st !== 'run' || ch5 < 5 || barkT > 0) return; ch5 -= 5; barkT = .75; gap = Math.min(150, gap + 62); G.snd('bark2', .5); pop(T('AROOOO!!', 'АУУУУ!!'), DX + 60, GY - 78 - y, '#fff'); g.shake(4);
   }
   function hit(o) { if (stun > 0) return; stun = .55; slow = 1; o.k2 = 1; gap -= 38; g.shake(5); G.snd('slam2', .35, 1.5, .3); pop(T('oof', 'ой'), DX + 60, GY - 70 - y, '#f88'); puff(6); }
   function table() { var a = REC.slice(); if (R.p) { var m = [G.me(), R.p, G.day(R.d)]; m.me = 1; a.push(m); } a.sort(function (p, q) { return q[1] - p[1]; }); G.table([T('who', 'кто'), T('feet', 'футов'), ''], a); }

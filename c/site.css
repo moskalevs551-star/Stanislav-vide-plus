@@ -1,7 +1,7 @@
 /* style.css - Рай, 2002-2003. ДЭННИ НЕ ТРОГАЙ ЭТОТ ФАЙЛ */
 @import url("../f/fonts.css");
 html{image-rendering:pixelated;overflow-x:hidden}
-body{margin:0;padding:0 0 30px;min-height:calc(100vh - 30px);background:#05061a url("../img/shell/bg.gif");color:#fff;font:15px Comic15,"Comic Sans MS",cursive;line-height:19px;min-width:790px}
+body{margin:0;padding:0;min-height:100vh;background:#05061a url("../img/shell/bg.gif");color:#fff;font:15px Comic15,"Comic Sans MS",cursive;line-height:19px;min-width:790px}
 *{border-radius:0!important}
 table{border-spacing:0;font:inherit;color:inherit}
 td{vertical-align:top}
@@ -53,14 +53,8 @@ body:is(.m-red,.m-black) .menu .tp i{filter:contrast(9) grayscale(1)}
 .foot img{vertical-align:middle;margin:2px}
 .pic{border:3px ridge #aaa;background:#000}
 .cap{font:13px Hlv13,Arial;color:#dde;line-height:15px}
-/* нижняя рамка с плеером, живёт между страницами */
-#bar{position:fixed;left:0;right:0;bottom:0;height:24px;background:#c0c0c0;border-top:2px outset #fff;z-index:9000;color:#000;font:11px Hlv11,Arial;line-height:20px;white-space:nowrap;overflow:hidden}
-#bar b{font-weight:400}#bar button{font:11px Hlv11,Arial;height:19px;padding:0 5px;margin:1px 1px 0;vertical-align:top}
-#bar .f{display:inline-block;border:1px inset #fff;height:16px;line-height:16px;margin:1px 3px;padding:0 5px;vertical-align:top;overflow:hidden}
-#bar #st{position:absolute;right:0;top:0;width:330px}
-#bar #trk{width:230px}
-#bar #st{right:30px}#bar #net{position:absolute;right:0;top:0;width:18px;padding:0 1px;cursor:pointer;text-align:center}#bar #net img{display:block;margin:0 auto}
-#bar #npg{position:absolute;right:378px;top:0;width:98px;padding:0 0 0 2px;visibility:hidden}#bar #npg i{display:inline-block;width:6px;height:10px;margin:3px 2px 0 0;background:#000080;vertical-align:top}
+/* нижней полосы нет: заказчик просил убрать (24.12). Элемент остаётся скрытым, его строками пользуются события */
+#bar{display:none!important}
 /* окна Windows */
 .win{position:fixed;z-index:9500;background:#c0c0c0;color:#000;border:2px outset #fff;font:13px Hlv13,Arial;line-height:16px;min-width:220px;box-shadow:1px 1px 0 #000}
 .win .ttl{background:#000080;color:#fff;font:bold 13px Hlv13,Arial;padding:1px 3px 2px;cursor:default;user-select:none;white-space:nowrap;overflow:hidden}
@@ -68,8 +62,7 @@ body:is(.m-red,.m-black) .menu .tp i{filter:contrast(9) grayscale(1)}
 .win .bd{padding:12px 12px 6px}.win .bt{text-align:center;padding:4px 8px 10px}.win .bt button{min-width:74px;margin:0 3px}
 .win.off .ttl{background:#808080}
 /* === ближе === */
-#page,#bar,.win,.icq,.zz{zoom:var(--z,1)}
-body{padding-bottom:calc(30px*var(--z,1));min-height:calc(100vh - 30px*var(--z,1))}
+#page,.win,.icq,.zz{zoom:var(--z,1)}
 /* === телефон === */
 .ph{display:none}
 .pad{display:none;justify-content:center;gap:6px;margin:8px 0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
@@ -81,7 +74,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 a,button,input,label{touch-action:manipulation}
 }
 @media (max-width:779px){
-body{min-width:0;overflow-x:clip;padding-bottom:36px}
+body{min-width:0;overflow-x:clip}
 .fw{max-width:100%;height:auto}
 #page img:not([width]){max-width:100%;height:auto}
 .wrap{width:auto!important;margin:0 3px}
@@ -105,11 +98,6 @@ button,input[type=button],input[type=submit]{padding:5px 12px}
 label{display:inline-block;padding:4px 0}
 .pic{max-width:100%;box-sizing:border-box}
 pre{max-width:100%;overflow-x:auto}
-#bar{height:30px;display:flex;align-items:center}
-#bar button{height:25px;padding:0 10px;margin:0 1px;flex:none}
-#bar .f{height:20px;line-height:20px;margin:0 2px}
-#bar #trk{width:auto;flex:0 1 42%;min-width:0}#bar #npg,#bar #net{display:none}
-#bar #st{position:static;width:auto;flex:1 1 40%;min-width:0}
 .win{max-width:calc(100vw - 10px);box-sizing:border-box}
 .win .ttl{padding:5px 5px 6px}.win .ttl i{width:20px;height:18px;line-height:17px;margin-top:-2px}
 .win .bt button{padding:7px 14px}

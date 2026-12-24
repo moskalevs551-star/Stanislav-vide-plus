@@ -153,7 +153,6 @@ PS.init.still = function (sc) {
     wait(1200); note(12, H - 12, [T('is it like this', 'так было'), T('no', 'нет'), T('its close', 'похоже'), T('i had it a second ago', 'только что помнил')][k - 1]);
   }
   Promise.all(Object.keys(F).map(function (f) { return document.fonts.load(F[f], 'aя'); })).catch(function () {}).then(function () { if (!sc.dead) ([one, two, three, four, five, bad ? tidied : six][n - 1] || far)(); });
-  if (n !== 5 && !bad) { A.music('home', { vol: .13, rate: Math.pow(.98, n + 1), at: mpos, force: 1, fade: 3 }); A.muffle(620, .1); sc.add(function () { if (A.cur && A.cur.n === 'home') mpos = A.cur.e.currentTime || 0; }); }
 
   sc.on(c, 'pointerdown', function () { if (n !== 5 && n !== 6) boost = 1.6; });
   sc.on(box, 'click', function (v) { var a = v.target.closest('a'); if (!a || !a.dataset.z || calm) return; v.preventDefault(); v.stopPropagation(); Q.length = 0; box.style.zIndex = 5; A.sfx('crton', { vol: .2 }); c.style.transformOrigin = (SCR[0] + SCR[2] * .59) / W * 100 + '% ' + (SCR[1] + SCR[3] * .57) / H * 100 + '%'; c.animate([{ transform: 'scale(1)' }, { transform: 'scale(9)' }], { duration: 1500, easing: 'ease-in', fill: 'forwards' }); sc.to(function () { PS.go(next); }, 1450); }, true);

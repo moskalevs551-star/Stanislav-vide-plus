@@ -269,6 +269,7 @@ addEventListener('online', function () { var t = Date.now() - lost, l = lost; lo
 /* гость сидел в другой комнате */
 var hid = 0; document.addEventListener('visibilitychange', function () { if (document.hidden) { hid = Date.now(); return; } if (hid && Date.now() - hid > 9e5) { S.imhid = Date.now(); S.imhidm = Math.round((Date.now() - hid) / 6e4); } hid = 0; });
 var enter = PS.enter; PS.enter = function () { enter(); pageAt = Date.now(); if (W.list) list(); };
+document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.tt-open')) { e.preventDefault(); IM.open(); } });
 document.addEventListener('DOMContentLoaded', function () {
   var b = $('#bar'); if (!b || $('#b-im')) return; var e = PS.el('button', '', 'TownTalk'); e.type = 'button'; e.id = 'b-im'; $('#b-snd').after(e); e.onclick = IM.open; badge();
   /* его предупредили в ответ, и имени никто не оставил */

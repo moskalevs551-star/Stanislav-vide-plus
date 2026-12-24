@@ -402,16 +402,16 @@ function Game(sc, cv, site) {
     if (Math.abs(s) < 2 && l > 1.2 && l < 11 && o.A.o === 0 && nx) { var w = nx, i = w['in'], p = i.p(l, s); G.enter(w, n); G.ev = {}; G.after = 0; G.hush = 0; G.P.a += (i.d - o.d) * PI / 2; G.P.x = p[0] + w.ox; G.P.y = p[1] + w.oy; if (w.re) w.re({}); i.lamp.dip = .5; A.quiet(.6); if (n >= 3) PS.flag('still', 1); G.save(); sc.to(function () { if (ZONES[n + 1]) load(ZONES[n + 1](G).names()); }, 3000); }
   }
   function bulbs(dt) { Z.lamps.forEach(function (l) { if (l.to !== null) { l.q = (l.q || 0) + dt; if (l.q > .16) { Z.set(l, l.to); l.to = null; l.q = 0; } else Z.set(l, l.to < l.i ? l.i * .82 : l.to * .3); } if (l.dip) { l.dip -= dt; if (l.dip <= 0) { l.dip = 0; Z.set(l, l.b); } else Z.set(l, l.b * (Math.sin(l.dip * 9) > 0 ? .25 : .8)); } }); }
-  /* музыка с главной: играет где-то за стеной, чем дальше, тем хуже её помнят */
+  /* далёкая мелодия (старый вальс, src/tools/make_bkmusic.py): играет где-то за стенами. bk0..bk3 по этажам: чем дальше зашёл, тем хуже её помнят */
+  function tune(k, at) { A.music('bk' + k, { vol: .001, fade: 2.5, force: 1, at: at || 0 }); var m = A.cur; if (!m) return null; m.g.disconnect(); pan = A.ctx.createStereoPanner ? A.ctx.createStereoPanner() : null; if (pan) { m.g.connect(pan); pan.connect(A.mus); } else m.g.connect(A.mus); m.bk = k; mus = 1; return m; }
   function song(dt) {
-    var s = Z.src && !G.over && !G.silent ? Z.src(G.P.x - Z.ox, G.P.y - Z.oy) : null, m = A.cur; if (!A.ctx) return;
-    if (!mus && s && !S.stop) { mus = 1; A.music('home', { vol: .001, fade: .2, force: 1, at: rand(0, 40) }); m = A.cur; if (m) { m.g.disconnect(); pan = A.ctx.createStereoPanner ? A.ctx.createStereoPanner() : null; if (pan) { m.g.connect(pan); pan.connect(A.mus); } else m.g.connect(A.mus); } }
-    if (!m || m.n !== 'home') return; if (!s) { if (mus === 1) { mus = 2; A.music(null, { fade: 1.5 }); } return; } mt += dt; if (mt < .22) return; var st = mt; mt = 0;
-    var r = G.rel(s[0], s[1]), w = Z.between(G.P.x, G.P.y, s[0] + Z.ox, s[1] + Z.oy), z = G.z, v = clamp(.34 - r.d * .0034, .035, .32), rate = [1, .955, .87, .8][z] || .8; if (pan) A.ramp(pan.pan, clamp(Math.sin(r.a) * .8, -.8, .8), .2);
-    rate += Math.sin(G.tm * (.7 + z * .35)) * [.002, .014, .03, .05][z]; gap -= st; if (z >= 1 && gap < 0) gap = z === 3 ? rand(-.9, 1.6) : Math.random() < [0, .16, .34][z] ? rand(.12, .3 + z * .3) : -.01; if (z >= 1 && gap > 0) v = 0;
-    if (z >= 2 && Math.random() < st * .12 && m.e.duration) { try { m.e.currentTime = Math.max(0, m.e.currentTime - rand(1.2, 3.6)); } catch (e) {} }
-    if (G.dies) { G.dies += st; rate = Math.max(.07, .8 - G.dies * .17); v = Math.max(0, .22 - G.dies * .03); if (G.dies > 6) { G.over = 1; mus = 2; A.music(null, { fade: .4 }); site.track(''); return; } }
-    try { m.e.playbackRate = rate; } catch (e) {} A.ramp(m.g.gain, G.hush ? 0 : v, gap > 0 ? .05 : .2); m.f.frequency.value = clamp((w ? 1500 : 4200) - r.d * 16 - w * 180, 320, 5000); site.track(z);
+    if (!A.ctx) return; var s = Z.src && !G.over && !G.silent ? Z.src(G.P.x - Z.ox, G.P.y - Z.oy) : null, m = A.cur, z = G.z, k = clamp(z, 0, 3);
+    if (!mus && s) m = tune(k, rand(0, 60)); if (m && m.bk != null && s && m.bk !== k) m = tune(k, m.e.currentTime || 0);
+    if (!m || m.bk == null) return; if (!s) { if (mus === 1) { mus = 0; A.music(null, { fade: 2.5 }); site.track(''); } return; } mt += dt; if (mt < .22) return; var st = mt; mt = 0;
+    var r = G.rel(s[0], s[1]), w = Z.between(G.P.x, G.P.y, s[0] + Z.ox, s[1] + Z.oy), v = clamp(.74 - r.d * .0052, .28, .7), rate = [1, .985, .96, .93][k]; if (pan) A.ramp(pan.pan, clamp(Math.sin(r.a) * .7, -.7, .7), .2);
+    rate += Math.sin(G.tm * (.5 + k * .3)) * [.001, .006, .014, .024][k]; gap -= st; if (k >= 1 && gap < 0) gap = Math.random() < [0, .04, .1, .16][k] ? rand(.15, .3 + k * .35) : -.01; if (k >= 1 && gap > 0) v *= .12;
+    if (G.dies) { G.dies += st; rate = Math.max(.07, .93 - G.dies * .17); v = Math.max(0, .5 - G.dies * .08); if (G.dies > 6) { G.over = 1; mus = 2; A.music(null, { fade: .4 }); site.track(''); return; } }
+    try { m.e.playbackRate = rate; } catch (e) {} A.ramp(m.g.gain, G.hush ? 0 : v, gap > 0 ? .08 : .3); m.f.frequency.value = clamp((w ? 2200 : 5200) - r.d * 16 - w * 160, 950, 6000); site.track(k);
   }
   G.frame = function (n) {
     if (dead > 1) return false; if (!Z || document.hidden) { now = n; return; } if (n - now < (cost < 9 ? 12 : 30)) return; var dt = Math.min(.09, (n - now) / 1000), P = G.P, i, t0 = performance.now(); now = n; G.tm += dt;
@@ -429,7 +429,7 @@ function Game(sc, cv, site) {
     /* слабая машина: кадр поменьше, ход тот же */
     cost += (performance.now() - t0 - cost) * .06; if (cost > 25 && slow < 2 && G.tm > 3 && n - lastN > 3000) { slow++; lastN = n; cost = 16; G.fit(); }
   };
-  G.kill = function () { try { if (Z && !dead && G.live) G.save(cv.toDataURL('image/jpeg', .55)); } catch (e) { G.save(); } dead = 2; }; sc.add(function () { ['hum', 'wind', 'wind2', 'static', 'clock'].forEach(function (n) { if (A.amb[n]) A.ambient(n, 0, .3); }); if (A.cur && A.cur.n === 'home') A.music(null, { fade: .3 }); });
+  G.kill = function () { try { if (Z && !dead && G.live) G.save(cv.toDataURL('image/jpeg', .55)); } catch (e) { G.save(); } dead = 2; }; sc.add(function () { ['hum', 'wind', 'wind2', 'static', 'clock'].forEach(function (n) { if (A.amb[n]) A.ambient(n, 0, .3); }); if (A.cur && A.cur.bk != null) A.music(null, { fade: .3 }); });
 }
 /* ---------- страница вокруг ----------
    0 обычная, с меню; 1 часы встали, опрос пуст; 2 правой колонки нет, меню теряет пункты и путает слова, счётчик считает футы;
@@ -472,7 +472,7 @@ function Site(sc, b) {
     if (oth && lang2 === 5) { var c = $('#mzt', b); if (c) c.textContent = PS.ru ? 'behind' : 'сзади'; }
   }
   function lag() { if (matchMedia('(pointer:coarse)').matches || cur) return; cur = PS.el('img', 'position:fixed;left:0;top:0;width:12px;height:19px;z-index:99999;pointer-events:none;display:none;transform-origin:0 0'); cur.src = ROOT + 'img/d/cur.gif'; cur.alt = ''; sc.node(cur); sc.on(document, 'pointermove', function (e) { if (e.pointerType !== 'mouse' || document.pointerLockElement) return; mx = e.clientX; my = e.clientY; if (cur.style.display === 'none') { cur.style.display = ''; cx = mx; cy = my; document.body.classList.add('mznc'); } }); }
-  me.track = function (z) { if (z === tr) return; tr = z; var t = $('#trk'), s = PS.tracks.home || 'home'; if (t) t.textContent = '\u266B ' + (z === '' ? T('(silence)', '(тишина)') : s.slice(0, Math.max(1, Math.ceil(s.length * [1, 1, .6, .25][z])))); };
+  me.track = function (z) { if (z === tr) return; tr = z; var t = $('#trk'), s = 'beautiful_ohio.wav'; if (t) t.textContent = '\u266B ' + (z === '' ? T('(silence)', '(тишина)') : s.slice(0, Math.max(1, Math.ceil(s.length * [1, 1, .6, .25][z])))); };
   /* братья подписывают фотки снизу */
   me.say = function (t, bear) { q.push([t, bear]); if (!typing) next(); };
   function next() { var x = q.shift(); if (!x || sc.dead) { typing = 0; return; } typing = 1; say.className = x[1] ? 'be' : ''; say.innerHTML = x[1] ? '' : '<b>' + T('danny', 'дэнни') + ':</b> '; var s = document.createElement('span'), i = 0; say.appendChild(s); (function k() { s.textContent = x[0].slice(0, ++i); sc.to(i < x[0].length ? k : function () { sc.to(next, 7e3); }, i < x[0].length ? (x[1] ? 55 : rand(35, 120)) : 10); })(); }
