@@ -407,10 +407,44 @@ function letters(n) {
     if (t.nodeValue !== v) t.nodeValue = v;
   }
 }
+/* пульс (заказчик, 24.12: «он ещё пульсировать должен, стены и т.д.»). один на всё: стены, панели и поры бьются вместе, удар расходится волной от середины экрана.
+   часы общие, document.timeline, поэтому холст и страница не расходятся. меньше удара в секунду, без вспышек */
+var BT = 1350, SLOW = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+function walls(m) {
+  if (SLOW) return; var c = PS.el('canvas', 'position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 1s'), g = c.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' }), im = new Image(), P, U0 = {}, last = 0;
+  if (!g) { var f = m.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.035)', offset: .12 }, { transform: 'scale(1.008)', offset: .22 }, { transform: 'scale(1.022)', offset: .3 }, { transform: 'scale(1)', offset: .5 }, { transform: 'scale(1)' }], { duration: BT, iterations: Infinity }); sc.add(function () { f.cancel(); }); return; }
+  function sh(t, s) { var o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); g.attachShader(P, o); }
+  P = g.createProgram(); sh(g.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}');
+  sh(g.FRAGMENT_SHADER, ['#version 300 es', 'precision highp float;uniform sampler2D m;uniform vec2 r;uniform float t,k;out vec4 o;',
+    'float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}',
+    'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}',
+    'float b(float x){x=fract(x);return exp(-pow((x-.12)/.055,2.))+.6*exp(-pow((x-.30)/.07,2.));}',          /* тук-тук */
+    'float H(vec2 p,float e){float a=n(p*.0062+vec2(t*.05,-t*.03)),c=n(p*.017-vec2(t*.04,t*.06));return (a*1.15+c*.22)*(.5+1.15*e);}',          /* бугры: дышат сами и вздуваются от удара */
+    'float V(vec2 p){p+=26.*vec2(n(p*.012),n(p*.012+9.));float a=abs(n(p*.0085+3.)-.5),c=abs(n(p*.019+7.)-.5);return max(smoothstep(.052,.008,a),.75*smoothstep(.05,.008,c));}',          /* жилы */
+    'void main(){vec2 p=vec2(gl_FragCoord.x,r.y-gl_FragCoord.y),q=p-r*.5;float e=b(t/1.35-length(q)*.00026)*k;float d=3.;float a=H(p,e);vec2 G=vec2(H(p+vec2(d,0),e)-a,H(p+vec2(0,d),e)-a)/d;',
+    'vec2 u=(p-q*.05*e-G*430.)/320.;vec3 c=texture(m,u).rgb;float w=V(p-G*300.),l=clamp(1.06-(G.x*.5+G.y*.8)*66.,.3,1.8);',
+    'c=c*c*(3.-2.*c)*.45+c*.75;c*=l*(.88+.48*e*(.4+a));c=mix(c,vec3(.13,.012,.075)+vec3(.62,.03,.06)*e,w*(.62+.2*e));c+=vec3(.9,.55,.5)*pow(clamp(l-1.12,0.,1.),2.)*(.5+e);o=vec4(c,1.);}'].join('\n'));
+  g.linkProgram(P); if (!g.getProgramParameter(P, g.LINK_STATUS)) { console.error('walls', g.getProgramInfoLog(P)); return; }
+  g.useProgram(P); ['r', 't', 'k'].forEach(function (x) { U0[x] = g.getUniformLocation(P, x); }); im.onload = function () {
+    if (sc.dead) return; g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, im); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); m.appendChild(c); c.style.opacity = 1;
+    sc.raf(function (now) { if (!c.isConnected) return false; if (now - last < 30) return; last = now; var W = m.clientWidth, Q = m.clientHeight, w = W * .75 | 0, h = Q * .75 | 0; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } g.viewport(0, 0, w, h); g.uniform2f(U0.r, W, Q); g.uniform1f(U0.t, (document.timeline.currentTime || now) / 1000 % 3645); g.uniform1f(U0.k, m.k || .2); g.drawArrays(g.TRIANGLES, 0, 3); });
+  }; im.src = MT + 'tile.jpg'; sc.add(function () { var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); });
+}
+/* панели и картинки */
+function flesh() {
+  if (SLOW || !Element.prototype.animate) return; var cx = innerWidth / 2, cy = innerHeight / 2;
+  $$('#yt :is(.xx,.yy,.ve,.gp,.bx,.bh,#yci,#rv,#as,.wa,#sb,#tb a,.gb,.lbc,#fo,.yb), #yt :is(.pv,.ve,.gc,.gp,.de1) .tw a>img:not(.ql)').forEach(function (x) {
+    if (x.pu) return; x.pu = 1; var q = x.getBoundingClientRect(), d = Math.hypot(q.left + q.width / 2 - cx, Math.min(900, Math.abs(q.top + q.height / 2 - cy))), z = x.tagName === 'IMG' ? .05 : Math.min(.05, 7 / Math.max(60, q.width)), sy = Math.min(.06, 5 / Math.max(24, q.height));
+    function go(K, o) { try { var a = x.animate(K, Object.assign({ duration: BT, iterations: Infinity, easing: 'linear' }, o)); a.startTime = d * .35; } catch (e) {} }
+    function s(v) { return 'scale(' + (1 + z * v).toFixed(4) + ',' + (1 + sy * v).toFixed(4) + ')'; }
+    go([{ transform: s(0), easing: 'ease-in' }, { transform: s(1), offset: .12, easing: 'ease-in-out' }, { transform: s(.18), offset: .22, easing: 'ease-in-out' }, { transform: s(.6), offset: .3, easing: 'ease-out' }, { transform: s(0), offset: .52 }, { transform: s(0) }]);
+    if (x.matches('.xx,.yy,.ve,.gp,.bx,#yci,#rv,#as,.gb,.lbc')) { x.classList.add('por'); go([{ opacity: 0, easing: 'ease-in' }, { opacity: 1, offset: .14, easing: 'ease-in-out' }, { opacity: .3, offset: .23, easing: 'ease-in-out' }, { opacity: .75, offset: .32, easing: 'ease-out' }, { opacity: 0, offset: .6 }, { opacity: 0 }], { pseudoElement: '::before' }); }
+  });
+}
 function curse(n) {
   var b = document.body, c = b.classList, m = $('#mtb'); if (n < 4) return; b.dataset.m = n; c.toggle('burn', n > 6 && n < 10); c.toggle('coal', n === 9); c.toggle('hl', n > 9);
-  if (n > 5) { if (!m) { m = sc.node(PS.el('div', 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;background:url(' + MT + 'tile.jpg)')); m.id = 'mtb'; } m.style.opacity = (n - 5) / 5; }
-  function all() { var k = stage(); if (k < 4) return; frames(k); if (k > 5) letters(k); } all();
+  if (n > 5) { if (!m) { m = sc.node(PS.el('div', 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;background:url(' + MT + 'tile.jpg)')); m.id = 'mtb'; walls(m); } m.style.opacity = (n - 5) / 5; m.k = (n - 5) / 5; }
+  function all() { var k = stage(); if (k < 4) return; frames(k); if (k > 5) letters(k); if (k > 9) flesh(); } all();
   if (n > 7) document.title = 'YouTube - ' + '6'.repeat(n + 6); if (n > 6) A.ambient('flesh', n > 9 ? .16 : (n - 6) * .03, 3);
   if (n > 9 && !$('#hwf')) { var f = sc.node(PS.el('div', 'position:absolute;width:0;height:0;overflow:hidden', '<svg width="0" height="0"><filter id="hw" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="6"/><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter></svg>')); f.id = 'hwf'; }
   if (!root.mo) { var q = 0, mo = root.mo = new MutationObserver(function () { clearTimeout(q); q = setTimeout(all, 40); }); mo.observe(root, { childList: true, subtree: true }); sc.add(function () { mo.disconnect(); clearTimeout(q); delete b.dataset.m; c.remove('burn', 'coal', 'hl'); }); }

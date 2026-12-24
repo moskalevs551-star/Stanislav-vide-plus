@@ -27,7 +27,7 @@ body[data-m="5"]{--pg:#fdeeeb}body[data-m="6"]{--pg:#efa99d}body[data-m="7"]{--p
 .yt.burn #yt :is(.xx,.yy,.wx,.wa,#yci,.bx,.bh,#fo,.lk,.gb,.hb,.lbc,#rv,#as,.eb,.cb,.now9,.chx,.wa .tt td){background:rgba(0,0,0,.22);border-color:#1c0000}
 .yt.burn #yt :is(td,th,span,div,label){color:inherit}.yt.burn #tb a,.yt.burn #tb a.on,.yt.burn #sb{background:#b03a28}body[data-m="8"].yt :is(#tb a,#tb a.on,#sb){background:#7a0e04}body[data-m="9"].yt :is(#tb a,#tb a.on,#sb){background:#2a0300}.yt.burn .yb{filter:sepia(1) hue-rotate(-52deg) saturate(4) brightness(.6)}
 .yt.coal #yt,.yt.coal #yt :is(h1,h2,h3,.g,.sm,.fc,.nh,.hh,.gr,.xh,.rn,b){color:#a3200f}.yt.burn #yt #tb a.on{color:#000}.yt.coal #yt a,.yt.coal #yt #tb a.on{color:#e23a22}.yt.coal #yt :is(.xx,.yy,.wx,.wa,#yci,.bx,.bh,#fo,.lk,.gb,.hb,.lbc,#rv,#as,.eb,.cb,.now9,.chx,.wa .tt td){background:#2a0300;border-color:#7a1206}
-.yt.hl #yt{color:#f0b9a6;background:linear-gradient(rgba(16,0,0,.62),rgba(16,0,0,.62)),url("../img/yt/ui/meat/tile.jpg");box-shadow:0 0 0 12px rgba(16,0,0,.62)}
+.yt.hl #yt{color:#f0b9a6;background:rgba(16,0,0,.5);box-shadow:0 0 0 12px rgba(16,0,0,.5)}
 .yt.hl #yt :is(h1,h2,h3,.g,.sm,.fc,.fa,.nh,.hh,.gr,.xh,.rn,.nm){color:#f0b9a6}.yt.hl #yt a{color:#ff8a6c}
 .yt.hl #yt :is(.xx,.yy,.wx,.wa,#yci,.bx,#fo,.lk,.gb,.hb,.lbc,#rv,#as,.eb,.cb,.chx,.ve,.gp,#mh #sb,#tb a,.wa .tt td){background:#cf9c86 url("../img/yt/ui/meat/skin.jpg");border-color:#3a0404;color:#1a0000}
 .yt.hl #yt :is(.now9,.wa .tt td.on,.bd){background:rgba(120,10,0,.16)}.yt.hl #yt .ve{padding-left:8px;margin-bottom:5px}
@@ -36,6 +36,7 @@ body[data-m="5"]{--pg:#fdeeeb}body[data-m="6"]{--pg:#efa99d}body[data-m="7"]{--p
 .yt.hl #yt :is(.tw img:not(.ql),.ut img){border-color:#2a0000}.yt.hl #yt a.yb{color:#3a0a00}.yt.hl #yt :is(input,select){background:#f2ded6;border-color:#3a0404}
 .yt.hl #pl{box-shadow:0 0 0 8px #1a0000,0 0 0 11px #6d1208,0 6px 40px 10px #000}.yt.hl #pl .po{object-fit:cover}
 @media (min-width:780px){.yt.hl #yt :is(#tb a,#sb,.bh,.xx,.yy,#yci,#rv,#as,.pv .tw,.ve .tw,.gc .tw){filter:url(#hw)}}
+.yt.hl #yt .por{position:relative;isolation:isolate}.yt.hl #yt .por::before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;z-index:-1;opacity:0;background:url("../img/yt/ui/meat/skin2.jpg");pointer-events:none}
 /* шапка */
 .yt #mh{width:875px;margin:15px 0 12px}
 .yt #mh .lg{float:left;margin:1px 50px 6px 0;width:132px;height:63px}.yt #mh .lg img{display:block}
