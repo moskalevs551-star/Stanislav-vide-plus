@@ -86,6 +86,7 @@ PS.init.e1_search = function (sc) {
   function row(p, t, x) { return '<a href="' + PS.lr + p + '"><b>' + esc(t || p) + '</b></a><br>' + x + '<br><span class="xs gr">/' + p + '</span><br><br>'; }
   function run(q0) {
     var q = q0.trim().toLowerCase().replace(/\s+/g, ' '), out = [], n = 0, note = ''; if (!q) return;
+    if (/^(the )?back ?rooms?$|^б[еэ]к ?рум[сз]?ы?$|^закулисье$|^no ?clip$|^ноу?клип$|^liminal( spaces?)?$|^лиминал/.test(q) && PS.fall && !S.flags.calm) { i.blur(); PS.fall('maze.html'); return; }
     if (q === '666' && !S.flags.calm) { PS.go(PS.lr + 'suspended.html'); return; }
     if (/^(iamhere|i am here)$/.test(q)) { PS.go(PS.lr + 'visitors/index.html#v1568'); return; }
     if (PS.callYo && /^(ёши|еши|yoshie|кимура|kimura)/.test(q) && !S.flags.calm) { i.value = ''; i.blur(); PS.callYo(sc); }

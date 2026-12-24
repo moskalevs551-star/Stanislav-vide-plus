@@ -487,6 +487,8 @@ function Site(sc, b) {
 }
 
 /* ---------- вход: обычная фотка, на которую можно нажать ---------- */
+/* roshtapes.com/backrooms */
+PS.init.mz_door = function () { location.replace(PS.lr + 'maze.html'); };
 PS.init.maze2 = function (sc) {
   var b = $('#mzb'), pic = $('#mzp', b), cv = $('#mzc', b); if (!b || !cv) return; if (S.mz && !(S.mz.z >= 0 && S.mz.z < ZONES.length)) S.mz = null;
   var site = Site(sc, b), G = PS._mz = new Game(sc, cv, site), M = S.mz, ready = null, on = 0; site.fit = function () { if (G.w) G.fit(); };

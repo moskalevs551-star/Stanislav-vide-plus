@@ -22,6 +22,8 @@ function when(w) {
   return false;
 }
 /* ---------- подстановки ---------- */
+/* русская страница берёт фразы из head_lines_ru.js, город и время тоже по-русски */
+var TOWN = { Almaty: 'Алматы', Qyzylorda: 'Кызылорда', Qostanay: 'Костанай', Aqtobe: 'Актобе', Aqtau: 'Актау', Atyrau: 'Атырау', Oral: 'Уральск', Moscow: 'Москва', Kaliningrad: 'Калининград', Samara: 'Самара', Volgograd: 'Волгоград', Saratov: 'Саратов', Astrakhan: 'Астрахань', Ulyanovsk: 'Ульяновск', Yekaterinburg: 'Екатеринбург', Omsk: 'Омск', Novosibirsk: 'Новосибирск', Barnaul: 'Барнаул', Tomsk: 'Томск', Novokuznetsk: 'Новокузнецк', Krasnoyarsk: 'Красноярск', Irkutsk: 'Иркутск', Chita: 'Чита', Yakutsk: 'Якутск', Vladivostok: 'Владивосток', Khandyga: 'Хандыга', Magadan: 'Магадан', Sakhalin: 'Сахалин', Kamchatka: 'Камчатка', Anadyr: 'Анадырь', Kiev: 'Киев', Kyiv: 'Киев', Minsk: 'Минск', Simferopol: 'Симферополь', Tashkent: 'Ташкент', Samarkand: 'Самарканд', Bishkek: 'Бишкек', Dushanbe: 'Душанбе', Ashgabat: 'Ашхабад', Baku: 'Баку', Yerevan: 'Ереван', Tbilisi: 'Тбилиси', Chisinau: 'Кишинёв', Riga: 'Рига', Vilnius: 'Вильнюс', Tallinn: 'Таллин', Berlin: 'Берлин', London: 'Лондон', Paris: 'Париж', Rome: 'Рим', Madrid: 'Мадрид', Prague: 'Прага', Warsaw: 'Варшава', Istanbul: 'Стамбул', Jerusalem: 'Иерусалим', Dubai: 'Дубай', 'New York': 'Нью-Йорк', Chicago: 'Чикаго', 'Los Angeles': 'Лос-Анджелес', Toronto: 'Торонто', Tokyo: 'Токио', Seoul: 'Сеул', Bangkok: 'Бангкок' };
 function city() { try { var z = Intl.DateTimeFormat().resolvedOptions().timeZone; return /\//.test(z) && !/^Etc|GMT|UTC/.test(z) ? z.split('/').pop().replace(/_/g, ' ') : ''; } catch (e) { return ''; } }
 function fill(t, x) {
   var d = new Date(), h = d.getHours(), ok = true, u = navigator.userAgent, V = {
@@ -29,7 +31,11 @@ function fill(t, x) {
     date: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getMonth()] + ' ' + d.getDate(), visits: S.visits || 1, mins: Math.max(1, Math.round(S.t / 60)), nick: S.nick || '', city: city(),
     os: /Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iPhone' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'Linux', screen: screen.width + ' x ' + screen.height, batt: batt || '', link: x || '', last: (S.pvt || '').replace(/[~*]/g, '').trim()
   };
-  t = String(t).replace(/\{(\w+)\}/g, function (q, k) { if (V[k] === undefined || V[k] === '') { ok = false; return ''; } return V[k]; }); return ok ? t : null;
+  if (PS.ru) {
+    V.time = h + ':' + PS.pad(d.getMinutes()); V.hour = (h % 12 || 12) + (h < 4 ? ' ночи' : h < 12 ? ' утра' : h < 18 ? ' дня' : ' вечера'); V.city = TOWN[V.city] || '';
+    V.day = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'][d.getDay()]; V.date = d.getDate() + ' ' + ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'][d.getMonth()];
+  }
+  var cap = PS.ru && /^\{/.test(t); t = String(t).replace(/\{(\w+)\}/g, function (q, k) { if (V[k] === undefined || V[k] === '') { ok = false; return ''; } return V[k]; }); return !ok ? null : cap ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 }
 /* ---------- выбор: не повторяться, пока не кончатся ---------- */
 function key(L) { var h = 5381, t = L.t + (L.when || '') + (L.fx || ''), i; for (i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return (h % 46656).toString(36); }
@@ -67,7 +73,7 @@ PS.init.head = function (sc) {
     var b = PS.el('div', 'position:absolute;z-index:8000;visibility:hidden;color:#000;cursor:default'), st = 'position:absolute;background:#000;', fnt = o.fx === 'small' ? 'font:9px Hlv11,Arial;line-height:11px' : o.fx === 'big' ? 'font:bold 24px Comic24,"Comic Sans MS";line-height:27px' : o.fx === 'danny' ? 'font:15px Comic15,"Comic Sans MS";line-height:19px;color:#00c' : o.fx === 'ryan' ? 'font:13px Cour13,"Courier New",monospace;line-height:16px;color:#3f3' : 'font:bold 15px Comic15,"Comic Sans MS";line-height:19px';
     var bg = o.fx === 'ryan' ? '#001800' : '#fff';
     b.innerHTML = '<div style="' + st + 'left:2px;right:2px;top:0;bottom:0"></div><div style="' + st + 'left:0;right:0;top:2px;bottom:2px"></div><div style="position:relative;margin:2px;padding:7px 10px 8px;max-width:' + (o.fx === 'big' ? 300 : 230) + 'px;min-width:34px;top:2px;margin-bottom:4px;background:' + bg + (o.fx === 'static' ? ' url(' + PS.root + 'img/g/bg_noise.gif)' : '') + ';' + fnt.replace(/"/g, "'") + '"><span class="ht"></span><div class="hb" style="padding-top:5px"></div></div><img class="noslow" style="position:absolute" alt="">';
-    b.className = 'zz'; sc.node(b); var tail = $('img', b), t = $('.ht', b); if (o.fx === 'flip') { t.style.display = 'inline-block'; t.style.transform = 'scaleX(-1)'; } if (o.fx === 'static') t.style.opacity = '.55';
+    b.className = 'zz'; sc.node(b); var tail = $('img', b), t = $('.ht', b); if (o.fx === 'flip') { t.style.display = 'inline-block'; t.style.transform = 'scaleX(-1)'; } if (o.fx === 'static') { t.style.color = '#fff'; t.style.textShadow = '1px 1px 0 #000,-1px -1px 0 #000'; t.style.opacity = '.85'; }
     function place() {
       var r = box.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, X = (r.left + scrollX) / Z, Y = (r.top + scrollY) / Z, R = r.width / Z, T = r.height / Z, W = document.documentElement.clientWidth / Z, room = W - X - R - 5;
       if (o.fx === 'follow' && b.fx0 !== undefined) return;
@@ -100,13 +106,13 @@ PS.init.head = function (sc) {
       if (dead()) return; if (shown >= order.length) { if (fx !== 'nojaw') open(0); after(); return; }
       var word = fx === 'slow' || fx === 'erase' || fx === 'back' ? 1 : 0, c, pause = 0;
       do { c = vals[order[shown]]; vis(I[order[shown]], 1); shown++; } while (!word && shown < order.length && I[order[shown]].parentNode === I[order[shown - 1]].parentNode && shown % 3);
-      if (fx !== 'nojaw' && fx !== 'away') { var v = /[aeiouy0-9]/i.test(c); open(/[.,!?]/.test(c) ? 0 : v ? ri(5, 10) : ri(1, 5)); if (v && !(sound++ % 2)) A.sfx('click', { vol: .05, rate: rand(.42, .55) }); }
+      if (fx !== 'nojaw' && fx !== 'away') { var v = /[aeiouy0-9аеёиоуыэюя]/i.test(c); open(/[.,!?]/.test(c) ? 0 : v ? ri(5, 10) : ri(1, 5)); if (v && !(sound++ % 2)) A.sfx('click', { vol: .05, rate: rand(.42, .55) }); }
       if (/[.?!]/.test(c)) pause = 260; else if (/[,:;]/.test(c)) pause = 130; sc.to(talk, (word ? step : step * 2.6) + pause);
     })();
     function after() {
       if (dead()) return;
       if (fx === 'erase' && o.t2) { sc.to(function () { var k = I.length; (function del() { if (dead()) return; if (k > 0) { k--; vis(I[k], 0); sc.to(del, 38); return; } sc.to(function () { if (dead()) return; b.remove(); one(fill(o.t2) || '', { fx: '' }, ask, n); }, 700); })(); }, 1100); return; }
-      if (fx === 'stutter') { var G = 'abcdefghijklmnopqrstuvwxyz0123456789#%&@'; var q = sc.iv(function () { if (dead() || !b.parentNode) { clearInterval(q); return; } for (var j = 0; j < 2; j++) { var e = I[ri(0, I.length - 1)]; if (!e) return; if (e.o) { e.textContent = e.o; e.o = 0; } else if (Math.random() < .7) { e.o = e.textContent; e.textContent = G[ri(0, G.length - 1)]; } } }, 95); }
+      if (fx === 'stutter') { var G = PS.ru ? 'абвгдежзиклмнопрстуфхцчшыэюя0123456789#%&@' : 'abcdefghijklmnopqrstuvwxyz0123456789#%&@'; var q = sc.iv(function () { if (dead() || !b.parentNode) { clearInterval(q); return; } for (var j = 0; j < 2; j++) { var e = I[ri(0, I.length - 1)]; if (!e) return; if (e.o) { e.textContent = e.o; e.o = 0; } else if (Math.random() < .7) { e.o = e.textContent; e.textContent = G[ri(0, G.length - 1)]; } } }, 95); }
       if (fx === 'follow') { var fxx = parseFloat(b.style.left), fy = parseFloat(b.style.top); b.fx0 = 1; $('img', b).style.display = 'none'; sc.raf(function () { if (!b.parentNode) return false; var gx = (mx + scrollX) / Z + 16, gy = (my + scrollY) / Z + 18; fxx += (gx - fxx) * .05; fy += (gy - fy) * .05; b.style.left = Math.round(fxx) + 'px'; b.style.top = Math.round(fy) + 'px'; }); dwell += 5000; }
       if (ask && ask.length) {
         b.box.innerHTML = ask.map(function (x) { return '<button type="button" style="font:13px Hlv13,Arial;margin-right:6px;min-width:48px">' + PS.esc(x) + '</button>'; }).join(''); b.place();

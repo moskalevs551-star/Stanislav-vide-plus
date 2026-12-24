@@ -47,6 +47,7 @@ function menu() { var m = $('.menu'); if (!m || count() < 3 || $('#eggm')) retur
 /* =================== коды =================== */
 var dogs = function (n, back) { for (var i = 0; i < n; i++) (function (i) { PS.sc.to(function () { var g = el('position:fixed;left:-220px;top:' + rand(5, 82) + '%;z-index:9450;pointer-events:none' + (back ? ';transform:scaleX(-1)' : ''), pics(i % 2 ? 'g/dog_run.gif' : 'g/dog_walk.gif')), W = innerWidth / PS.z, x = back ? W : -210, v = rand(6, 11) * (back ? -1.4 : 1); PS.sc.raf(function () { x += v; g.style.left = x + 'px'; if (x > W + 40 || x < -230) { g.remove(); return false; } }); }, i * 260); })(i); };
 function fallTo(url) { var p = $('#page'); found(url === 'maze.html' ? 'noclip' : 'idclip'); sfx('tapestop', .5); A.music(null, { fade: .6 }); p.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(60vh) scale(1.5) rotate(3deg)', opacity: 0 }], { duration: 1500, easing: 'steps(18)', fill: 'forwards' }); PS.sc.to(function () { PS.go(PS.lr + url); }, 1500); }
+PS.fall = fallTo;
 var C = {
   bagel: function () { sfx('dogs', .4, { dur: 4.8 }); dogs(9); found('bagel'); },
   iddqd: function () {
@@ -55,7 +56,7 @@ var C = {
     PS.sc.on(document, 'click', function (e) { n++; PS.status([T('You clicked. No damage.', 'Щелчок. Урона нет.'), T('No damage.', 'Урона нет.'), T('Still no damage.', 'Всё ещё без урона.'), T('Ryan: You can stop testing it.', 'Рай: Можно больше не проверять.'), T('God not found on this server (404)', 'Бог не найден на этом сервере (404)')][Math.min(4, n - 1)]); if (n === 5) { $('b', h).textContent = '404%'; } }); found('iddqd');
   },
   idkfa: function () { sfx('key', .5); win({ title: 'DOOM', w: 330, snd: 0, body: pics('g/doom_marine.gif').replace('class', 'align="right" class') + '<b>' + T('You picked up every key!!', 'Подобраны все ключи!!') + '</b><br><br>' + T('- red key<br>- blue key<br>- the Oldsmobile (MIKES. put it back)<br>- our front door<br>- the key to Ashleys diary, 4th grade edition<br>- a key nobody knows what it opens. every house has one', '- красный ключ<br>- синий ключ<br>- от олдсмобиля (МАЙКА. положи на место)<br>- от нашей двери<br>- от дневника эшли за четвертый класс<br>- ключ про который никто не знает от чего он. такой есть в каждом доме') }); found('idkfa'); },
-  noclip: function () { fallTo('maze.html'); }, idclip: function () { fallTo('still/index.html'); }, idspispopd: function () { fallTo('still/index.html'); },
+  noclip: function () { fallTo('maze.html'); }, backrooms: function () { fallTo('maze.html'); }, 'бекрумс': function () { fallTo('maze.html'); }, 'бэкрумс': function () { fallTo('maze.html'); }, idclip: function () { fallTo('still/index.html'); }, idspispopd: function () { fallTo('still/index.html'); },
   impulse101: function () { var W = T(['crowbar', 'pistol, 250 bullets', 'the .357', 'crossbow', 'RPG', 'gauss gun', '15 snarks', 'the HD remote (broken. ask Ryan)', 'a comb'], ['монтировка', 'пистолет, 250 патронов', '.357', 'арбалет', 'гранатомёт', 'гаусс-пушка', '15 снарков', 'пульт от телевизора (сломан. спросите Рая)', 'расчёска']), b = el('position:fixed;right:14px;top:60px;z-index:9400;color:#fa0;font:bold 16px Cour16,"Courier New",monospace;line-height:19px;text-align:right;background:#000;padding:4px 8px;pointer-events:none', ''); W.forEach(function (w, i) { PS.sc.to(function () { b.innerHTML += '+ ' + w + '<br>'; sfx('click', .4, { rate: .8 + i * .05 }); }, i * 320); }); PS.sc.to(function () { b.innerHTML += '<br><span style="color:#0c0">static86: ' + T('And shame.', 'И позор.') + '</span>'; }, 3600); PS.sc.to(function () { b.remove(); }, 9500); found('impulse'); },
   konami: konami,
   xyzzy: function () { xy = 1; PS.status(T('Nothing happens.', 'Ничего не происходит.')); if (matchMedia('(pointer:coarse)').matches) dot(); },
@@ -68,7 +69,7 @@ delete C.e311;
 [['бейгл', 'bagel'], ['сыр', 'cheese'], ['газировка', 'soda'], ['хомяк', 'hamster'], ['матрица', 'matrix'], ['магнум', 'magnum'], ['куртки', 'coats'], ['медведь5', 'bear5'], ['дэнни', 'danny'], ['райан', 'ryan'], ['пиццапепперони', 'pepperonipizza'], ['тумба', 'xyzzy'], ['3:11', '311'], ['яздесь', 'iamhere']].forEach(function (r) { C[r[0]] = C[r[1]]; });
 /* старые коды из events.js больше не слушаем: всё тут. yo.js кладёт свои имена в новый список */
 if (PS.codes) { for (var k0 in PS.codes) delete PS.codes[k0]; PS.codes['^^vv<><>ba'] = function () {}; } PS.codes = {};
-function run(k) { if (F.calm && /^(noclip|idclip|idspispopd|bear5|coats|ryan|danny|311|666|matrix|куртки|медведь5|дэнни|райан)$/.test(k)) return; busyT = Date.now(); PS.flag('c_' + k, 1); (PS.codes[k] || C[k])(PS.sc); }
+function run(k) { if (F.calm && /^(noclip|backrooms|бекрумс|бэкрумс|idclip|idspispopd|bear5|coats|ryan|danny|311|666|matrix|куртки|медведь5|дэнни|райан)$/.test(k)) return; busyT = Date.now(); PS.flag('c_' + k, 1); (PS.codes[k] || C[k])(PS.sc); }
 function match(s) { var b = ''; [C, PS.codes].forEach(function (m) { for (var k in m) if (k.length > b.length && s.slice(-k.length) === k) b = k; }); return b; }
 var buf = '', phys = '', arr = '', xy = 0, dig = '', digT = 0;
 document.addEventListener('keydown', function (e) {

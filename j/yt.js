@@ -323,7 +323,7 @@ P.results = function () {
   document.title = 'YouTube - ' + (q || 'Broadcast Yourself.'); if (q && !as) { S.said.push(q); S.said = S.said.slice(-30); PS.save(); }
   if (as) { $('#sh').innerHTML = ''; box.innerHTML = '<div class="cb">' + T('Thank you.&nbsp; I have written it down.', 'Спасибо.&nbsp; Я записал.') + '</div><p class="g">' + T('We are still on.&nbsp; Please stay in your seats.', 'Мы ещё в эфире.&nbsp; Оставайтесь на местах.') + '</p>'; return; }
   function tips(t) { return '<div style="line-height:20px;font-size:13px">' + t + '<div class="hb" style="margin:10px 0;max-width:520px"><b>' + T('Did you mean:', 'Возможно, вы имели в виду:') + '</b><br>' + ask().map(function (x) { return a(U('results.html?q=' + encodeURIComponent('?' + x.replace(/&nbsp;/g, ''))), x, 'n'); }).join('<br>') + '</div></div>'; }
-  if (q === '666') { PS.go(U('user.html?u=666'), false); return; }
+  if (q === '666') { noname(); return; }
   if (!q) { $('#sh').innerHTML = '<h1>' + T('Search', 'Поиск') + '</h1>'; box.innerHTML = tips(T('You did not type anything.', 'Вы ничего не ввели.')); return; }
   var one = u || /^(rosh|roshtapes|рош)$/i.test(q), ch = one ? '<div class="chx"><span class="ut" style="float:left;margin-right:10px"><img src="' + PS.root + PS.ytd.ch.avatar + '" alt=""></span><b style="font-size:15px">' + a(U('channel.html'), 'RoshTapes', 'n') + '</b><br>' + T('Videos: ', 'Видео: ') + V.length + ' | ' + T('Subscribers: ', 'Подписчики: ') + T('counting...', 'считаем...') + '<br><span class="g">' + T('We searched every channel. There is only one.', 'Мы проверили все каналы. Он один.') + '</span></div>' : '';
   if (re && !u) V.forEach(function (v) { var n = score(v, W); if (n) R.push([n, v]); }); if (HID.test(q)) R.push([99, X47]);
@@ -341,6 +341,7 @@ P.results = function () {
 /* ---------- тот, у кого нет имени ----------
    Один счётчик с участком 666 (S.m666). Подсказок нет и не должно быть: гость сам заметит, что страница каждый раз другая. На третий раз она уводит дальше, а терпеливого сама (заказчик, 24.12: «упрости попадание на 666»). */
 function nobody() {
+  if (S.y6) { S.y6 = 0; S.m666 = 1; }          /* пришёл через обновления: сразу испорченный */
   var n = S.m666 = (S.m666 || 0) + 1, r = PS.ri, pg = $('#yt'), body = document.body, P = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], same = r(0, 9), h = '', i, k; PS.save();
   $('#u-666').classList.remove('hid'); document.title = n > 3 ? 'YouTube -' : 'YouTube - Broadcast Yourself.';
   if (n >= 3 && !S.flags.calm) {
@@ -358,6 +359,23 @@ function nobody() {
   if (n >= 3) { pg.style.filter = 'grayscale(' + (n - 2) * .3 + ')'; A.ambient('hum', .05 * (n - 2), 3); }
   if (n >= 4) { var bg = n === 4 ? '#d8d6d0' : '#8c8a84'; body.style.background = pg.style.background = bg; sc.add(function () { body.style.background = ''; }); $$('#yt a').forEach(function (x) { if (!x.closest('#n6r')) x.removeAttribute('href'); }); PS.status(''); }
   if (n >= 5) { e.style.borderColor = '#8c8a84'; e.style.background = 'none'; pg.style.visibility = 'hidden'; $('#n6r').style.visibility = 'visible'; var im = $$('#n6r img'); sc.iv(function () { im[r(0, 4)].src = IM + 'u/' + r(0, 9) + '.jpg'; }, 2600); }
+}
+/* ---------- обновляют и обновляют ----------
+   Заказчик, 24.12: «если на ютубе обновлять страницу много раз, то вот этот проклятый 666 ютуб появится». Считаем только настоящее обновление (F5, стрелка браузера).
+   Со второго раза в кадрах роликов пустые комнаты, на пятый открывается тот, у кого нет имени. Подсказок нет. */
+var once0 = 0;
+/* адрес меняем сами: страница читает из него, чей это профиль */
+function noname() { history.replaceState(history.state, '', here = PS.nice(U('user.html?u=666'))); PS.go(here, false); }
+function reloads() {
+  var e = performance.getEntriesByType && performance.getEntriesByType('navigation')[0], own = !once0, n = 0; once0 = 1;
+  if (S.flags.calm || !own || !(e ? e.type === 'reload' && e.name.split('#')[0] === location.href.split('#')[0] : performance.navigation && performance.navigation.type === 1)) return 0;
+  try { n = (+sessionStorage.getItem('ytr') || 0) + 1; sessionStorage.setItem('ytr', n > 4 ? 0 : n); } catch (x) {} return n;
+}
+function spoil(n) {
+  var im = $$('#yt .tw img:not(.ql)').filter(function (x) { return x.offsetWidth; }), k = PS.ri(0, 9);
+  im.forEach(function (x, i) { if (n === 2 ? i !== Math.min(3, im.length - 1) : n === 3 && i % 2) return; x.src = IM + 'u/' + (k + i) % 10 + '.jpg'; x.alt = x.title = ''; if (n < 4) return; var l = x.closest('a'); if (l) l.href = U('user.html?u=666'); });
+  if (n > 2) { root.style.filter = 'grayscale(' + (n === 3 ? .4 : .85) + ')'; A.ambient('hum', n === 3 ? .05 : .1, 3); }
+  if (n > 3) { document.title = 'YouTube -'; document.body.style.background = root.style.background = '#d8d6d0'; sc.add(function () { document.body.style.background = ''; }); $$('#yt .nt a, #yt .gc a.b, #yt .pv a.b, #yt .ti h3 a, #yt h1').forEach(function (x) { x.innerHTML = '&nbsp;'; }); PS.status(''); }
 }
 /* ---------- люди ---------- */
 P.user = function () {
@@ -403,7 +421,10 @@ PS.init.yt = function (sc0) {
   if (ic) { ic.href = UI + 'fav.png'; sc.add(function () { ic.href = PS.root + 'img/fav.gif'; }); }          /* значок вкладки: у себя свой, на выходе братьев */
   /* «Назад» возвращает на то место, откуда ушёл. записываем, только когда уходят вперёд */
   sc.add(function () { if (location.href === here) try { history.replaceState(Object.assign({}, history.state, { ys: scrollY }), ''); } catch (e) {} });
+  var nr = k === 'user' && arg('u') === '666' ? 0 : reloads();
+  if (nr > 4) { S.y6 = 1; PS.save(); document.body.style.background = '#000'; sc.add(function () { document.body.style.background = ''; }); var nb = $('#rtb'); if (nb) nb.style.visibility = 'hidden'; A.sfx('glitch1', { vol: .3 }); sc.to(noname, 900); return; }
   try { if (P[k]) P[k](); } catch (e) { console.error('yt', k, e); }
+  if (nr > 1) spoil(nr);
   root.classList.add('on'); if (ys) scrollTo(0, ys);
   sc.on(root, 'submit', function (e) { var f = e.target; if (!f.dataset.f) return; e.preventDefault(); A.sfx('click', { vol: .3 }); PS.go(U('results.html?q=' + encodeURIComponent(f.q.value.trim()) + (f.t.value ? '&t=' + f.t.value : ''))); });
   sc.on(root, 'click', function (e) {
