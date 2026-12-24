@@ -93,6 +93,7 @@ PS.init.home2 = function (sc) {
     sc.on(a, 'mouseenter', function () { im.src = s1; PS.status(a.dataset.s); });
     sc.on(a, 'mouseleave', function () { im.src = s0; PS.status(T('Done', 'Готово')); });
   });
+  var yts = $('.yts'); if (yts) { var yi = $('img', yts), y0 = yi.src, y1 = y0.replace(/\.jpg$/, '_o.jpg'), yp = new Image(); sc.to(function () { yp.src = y1; }, 1600); sc.on(yts, 'mouseenter', function () { yi.src = y1; }); sc.on(yts, 'mouseleave', function () { yi.src = y0; }); }
   if (room) { var open = (dep >= 4 || S.flags.d3_plan) && !calm; if (open) { $('img', room).src = L + 'b_room2.gif'; room.href = PS.lr + 'room.html'; room.dataset.s = T('its done', 'готово'); }
     var rn = 0; sc.on(room, 'click', function (e) { if (open) return; e.preventDefault(); e.stopPropagation(); sfx(rn < 4 ? 'handle' : 'knock2', { vol: .25, dur: 1.4 }); PS.status([T('ryan says its not done yet', 'рай говорит, ещё не готово'), T('locked', 'закрыто'), T('still locked', 'всё ещё закрыто'), T('u can stop now', 'можно не дёргать')][Math.min(rn++, 3)]); }); }
   sc.on($('.mb a'), 'click', function (e) { e.preventDefault(); e.stopPropagation(); scrollTo(0, 0); track(); PS.status(T('ur already here', 'ты уже тут')); });

@@ -98,7 +98,7 @@ function small() {
 }
 function form(id, q, u) { return '<form data-f="' + id + '"><input class="q" name="q" maxlength="80" value="' + esc(q || '') + '" autocomplete="off" aria-label="' + T('Search', 'Поиск') + '"><select name="t"><option value="">' + T('Videos', 'Видео') + '</option><option value="u"' + (u ? ' selected' : '') + '>' + T('Channels', 'Каналы') + '</option></select><button class="xb" type="submit">' + T('Search', 'Поиск') + '</button>'; }
 function chrome(tab) {
-  var tb = [['home', 'index.html', T('Home', 'На главную')], ['videos', 'videos.html', T('Videos', 'Видео')], ['channels', 'channel.html', T('Channels', 'Каналы')], ['community', 'community.html', T('Community', 'Сообщество')]];
+  var tb = [['home', 'index.html', T('Home', 'Главная')], ['videos', 'videos.html', T('Videos', 'Видео')], ['channels', 'channel.html', T('Channels', 'Каналы')], ['community', 'community.html', T('Community', 'Сообщество')]];
   if (/^(channel|user)$/.test(root.dataset.p)) small(); else {
   var h = PS.el('div', '', '<a class="lg" href="' + U('index.html') + '"><img src="' + UI + 'logo.png" width="123" height="63" alt="YouTube"></a><div id="ut">' + util() + '</div><div id="tb">' + tb.map(function (x) { return a(U(x[1]), x[2], x[0] === tab ? 'on' : ''); }).join('') + '</div><div id="sb">' + form('top', /^\?/.test(arg('q') || '') ? '' : arg('q'), arg('t') === 'u') + '<a class="e st" href="' + U('results.html') + '">' + T('advanced', 'расширенный') + '</a></form><a class="yb" href="' + U('upload.html') + '"><i>' + T('Upload', 'Добавить видео') + '</i></a></div><div class="cl"></div>'); h.id = 'mh'; root.insertBefore(h, root.firstChild); }
   var F = PS.ru ? [['Мой аккаунт', [['Видео', 'user.html?u='], ['Входящие', 'help.html?p=inbox'], ['Избранное', 'history.html#fav'], ['Подписки', 'help.html?p=subs'], ['Плейлисты', 'history.html#quick'], ['Еще...', 'user.html?u=']]], ['Справка и информация', [['Справочный центр', 'help.html'], ['Советы по безопас&shy;ности', 'help.html?p=safety'], ['Видеосервис', 'help.html?p=toolbox'], ['Авторские права', 'help.html?p=copyright'], ['API для разработ&shy;чиков', 'help.html?p=api'], ['Принципы сообщества', 'help.html?p=rules']]], ['YouTube', [['О компании', 'help.html?p=about'], ['Пресса', 'help.html?p=press'], ['TestTube', 'help.html?p=testtube'], ['Свяжитесь с нами', 'help.html?p=contact'], ['Условия использо&shy;вания', 'help.html?p=terms'], ['Блог', 'help.html?p=blog'], ['Политика конфиден&shy;циальности', 'help.html?p=privacy'], ['Вакансии', 'help.html?p=jobs']]]]
@@ -115,6 +115,8 @@ function strip(box) {
   var H = L.map(function (v, i) { return one(v, names[i % 5]); });
   /* то, что ты смотрел минуту назад, всё ещё кто-то смотрит */
   if (lv) H.splice(2, 0, one(lv, '<b style="color:#000">' + T('you', 'ты') + '</b>'));
+  /* и ещё один, без имени */
+  if (!S.flags.calm) H.splice(3, 0, '<div class="nv"><div class="tw" style="width:90px;height:68px"><a href="' + U('user.html?u=666') + '"><img src="' + IM + 'u/' + PS.ri(0, 9) + '.jpg" width="90" height="68" alt=""></a></div><div class="nt">&nbsp;</div><span class="g">&nbsp;</span></div>');
   box.innerHTML = '<div class="nh">' + T('Videos being watched right now...', 'Сейчас смотрят...') + '</div><img class="ar al" src="' + UI + 'ar_l.png" width="22" height="20" alt="&lt;"><img class="ar rr" src="' + UI + 'ar_r.png" width="22" height="20" alt="&gt;"><div class="ni"><div class="nw">' + H.join('') + '</div></div>';
   var w = $('.nw', box), n = H.length, t = 0, ni = $('.ni', box), k = Math.max(1, Math.floor((ni.clientWidth + 2) / 96)), m = Math.max(1, n - k + 1); ni.style.left = ni.style.right = 28 + Math.max(0, (ni.clientWidth - k * 96 + 2) >> 1) + 'px';          /* в окошко входит целое число картинок */
   function go(d) { pos = (pos + d + m) % m; var to = -pos * 96, x = parseFloat(w.style.left) || 0, i = 0, my = ++t; (function s() { if (my !== t || sc.dead) return; i++; w.style.left = x + (to - x) * i / 8 + 'px'; if (i < 8) sc.to(s, 45); })(); }
@@ -321,6 +323,7 @@ P.results = function () {
   document.title = 'YouTube - ' + (q || 'Broadcast Yourself.'); if (q && !as) { S.said.push(q); S.said = S.said.slice(-30); PS.save(); }
   if (as) { $('#sh').innerHTML = ''; box.innerHTML = '<div class="cb">' + T('Thank you.&nbsp; I have written it down.', 'Спасибо.&nbsp; Я записал.') + '</div><p class="g">' + T('We are still on.&nbsp; Please stay in your seats.', 'Мы ещё в эфире.&nbsp; Оставайтесь на местах.') + '</p>'; return; }
   function tips(t) { return '<div style="line-height:20px;font-size:13px">' + t + '<div class="hb" style="margin:10px 0;max-width:520px"><b>' + T('Did you mean:', 'Возможно, вы имели в виду:') + '</b><br>' + ask().map(function (x) { return a(U('results.html?q=' + encodeURIComponent('?' + x.replace(/&nbsp;/g, ''))), x, 'n'); }).join('<br>') + '</div></div>'; }
+  if (q === '666') { PS.go(U('user.html?u=666'), false); return; }
   if (!q) { $('#sh').innerHTML = '<h1>' + T('Search', 'Поиск') + '</h1>'; box.innerHTML = tips(T('You did not type anything.', 'Вы ничего не ввели.')); return; }
   var one = u || /^(rosh|roshtapes|рош)$/i.test(q), ch = one ? '<div class="chx"><span class="ut" style="float:left;margin-right:10px"><img src="' + PS.root + PS.ytd.ch.avatar + '" alt=""></span><b style="font-size:15px">' + a(U('channel.html'), 'RoshTapes', 'n') + '</b><br>' + T('Videos: ', 'Видео: ') + V.length + ' | ' + T('Subscribers: ', 'Подписчики: ') + T('counting...', 'считаем...') + '<br><span class="g">' + T('We searched every channel. There is only one.', 'Мы проверили все каналы. Он один.') + '</span></div>' : '';
   if (re && !u) V.forEach(function (v) { var n = score(v, W); if (n) R.push([n, v]); }); if (HID.test(q)) R.push([99, X47]);
@@ -336,16 +339,17 @@ P.results = function () {
 };
 
 /* ---------- тот, у кого нет имени ----------
-   Один счётчик с участком 666 (S.m666). Подсказок нет и не должно быть: гость сам заметит, что страница каждый раз другая. На шестой раз она уводит дальше. */
+   Один счётчик с участком 666 (S.m666). Подсказок нет и не должно быть: гость сам заметит, что страница каждый раз другая. На третий раз она уводит дальше, а терпеливого сама (заказчик, 24.12: «упрости попадание на 666»). */
 function nobody() {
   var n = S.m666 = (S.m666 || 0) + 1, r = PS.ri, pg = $('#yt'), body = document.body, P = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], same = r(0, 9), h = '', i, k; PS.save();
   $('#u-666').classList.remove('hid'); document.title = n > 3 ? 'YouTube -' : 'YouTube - Broadcast Yourself.';
-  if (n >= 6 && !S.flags.calm) {
-    PS.need('flesh');
+  if (n >= 3 && !S.flags.calm) {
+    PS.need('flesh'); S.m666 = Math.max(S.m666, 7); PS.save();
     var c = PS.el('div', 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:9200;background:#000 url(' + PS.root + 'img/g/bg_noise.gif)'); pg.style.visibility = 'hidden'; body.style.background = '#000'; sc.node(c); A.sfx('glitch1', { vol: .3 }); PS.status('');
     sc.to(function () { c.style.background = '#000'; }, 700); sc.to(function () { PS.go(PS.lr + 'suspended.html'); }, 1900); return;
   }
-  n = Math.min(n, 5);
+  if (!S.flags.calm) (function wait(ms) { sc.to(function () { if (document.hidden) return wait(6000); PS.go(location.href, false); }, ms); })(n === 1 ? 24000 : 13000);
+  n = n === 1 ? 1 : 4;
   if (n < 3) h = LONG.slice().sort(function () { return Math.random() - .5; }).slice(0, 5).map(function (v) { return '<td width="20%" valign="top" class="ac">' + th(v, 120) + '<div class="sm">' + esc(chop(v.t, 34)) + '</div></td>'; }).join('');
   else for (i = 0; i < 5; i++) { k = n === 3 ? same : P.splice(r(0, P.length - 1), 1)[0]; h += '<td width="20%" valign="top" class="ac"><a href="' + U('user.html?u=666') + '"><img class="noslow" src="' + IM + 'u/' + k + '.jpg" width="120" height="90" alt="" style="border:3px double #999"></a><div class="sm">' + (n === 3 ? '00:0' + (i + 1) : n === 4 ? clock(new Date(Date.now() - (5 - i) * 6e4)) : '&nbsp;') + '</div></td>'; }
   $('#n6r').innerHTML = '<table width="100%" cellpadding="4"><tr>' + h + '</tr></table>'; var e = $('#n6e');
@@ -389,8 +393,13 @@ P.upload = function () {
 P.help = function () { var b = document.getElementById('p-' + (arg('p') || 'index')) || $('#p-none'); b.classList.remove('hid'); document.title = 'YouTube - ' + ($('h1', b) || {}).textContent; $$('.nme').forEach(function (x) { x.textContent = me(); }); $$('[data-cnt]').forEach(function (x) { x.textContent = V.length; }); };
 
 /* ---------- запуск ---------- */
+/* полоса братьев над чужим сайтом, как рамка у бесплатных хостингов: всегда видна, всегда выводит домой (заказчик, 24.12: «на основной сайт почти не выбраться»).
+   лежит снаружи #yt, поэтому пустой профиль её не гасит */
+function frame() {
+  var b = PS.el('div', '', '<a href="' + PS.lr + 'home.html"><b>&lt;&lt; ' + T('BACK TO RoshTapes', 'НАЗАД НА RoshTapes') + '</b></a><span>' + T('this is not our page. ours has a dog', 'это не наш сайт. на нашем есть собака') + '</span>'); b.id = 'rtb'; document.body.appendChild(b); sc.node(b);
+}
 PS.init.yt = function (sc0) {
-  root = $('#yt'); if (!root) return; sc = sc0; page = {}; here = location.href; load(); document.body.classList.toggle('ru', PS.ru); var k = root.dataset.p, ys = history.state && history.state.ys, ic = $('link[rel*=icon]'); chrome(root.dataset.tab || '');
+  root = $('#yt'); if (!root) return; sc = sc0; page = {}; here = location.href; load(); document.body.classList.toggle('ru', PS.ru); var k = root.dataset.p, ys = history.state && history.state.ys, ic = $('link[rel*=icon]'); frame(); chrome(root.dataset.tab || '');
   if (ic) { ic.href = UI + 'fav.png'; sc.add(function () { ic.href = PS.root + 'img/fav.gif'; }); }          /* значок вкладки: у себя свой, на выходе братьев */
   /* «Назад» возвращает на то место, откуда ушёл. записываем, только когда уходят вперёд */
   sc.add(function () { if (location.href === here) try { history.replaceState(Object.assign({}, history.state, { ys: scrollY }), ''); } catch (e) {} });

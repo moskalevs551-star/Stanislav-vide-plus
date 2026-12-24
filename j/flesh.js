@@ -1,7 +1,7 @@
 /* flesh.js -- not mine. it was in the folder. i looked at it once and it was about groceries. static86
    ------------------------------------------------------------------------------------------------
    Участок 666 (suspended), мясной отдел (ad), ужины (freezer, dinner), страница Рая (ryan2).
-   Один счётчик S.m666 с профилем yt/user.html?u=666: с YouTube гость приходит сюда на шестом-седьмом шаге, серый фон тот же.
+   Один счётчик S.m666 с профилем yt/user.html?u=666: шаги 1, 4, 8, 11, 12, 13; с YouTube гость приходит сразу на восьмой, серый фон тот же.
    Подсказок нет и не должно быть. Терпеливому страница иногда обновляется сама. Тринадцатый шаг громкий и бывает один раз (флаг fl_in).
    После него S.flesh = 1..4: четыре страницы сайта лежат в лотках под плёнкой (PS.flesh.apply, зовёт events.js), на четвёртой выползает чек, и всё как было. */
 (function () {
@@ -72,23 +72,25 @@ var AMB = { 1: { pcfan: .16 }, 4: { pcfan: .1, hum: .05 }, 6: { hum: .07 }, 7: {
     ONE = { 4: ['door_thud_far', .28], 5: ['flick', .3], 6: ['socks_lino', .16, 4.5], 8: ['breaker_main_off', .22], 9: ['chair_concrete', .2, 6], 10: ['chair_creak_vintage', .22, 4] };
 function amb(n) { var k = 1, a; for (var i in AMB) if (+i <= n) k = i; a = n > 11 ? {} : AMB[k]; for (var x in A.amb) if (!(x in a)) A.ambient(x, 0, 3); for (var y in a) A.ambient(y, a[y], 3); }
 
+/* roshtapes.com/666 */
+PS.init.fl_door = function () { location.replace(PS.lr + 'suspended.html'); };
 PS.init.fl_lot = function (sc) {
   var box = $('#h6'), body = document.body, auto = 0, n, gen = 0; if (!box) return; A.music(null, { fade: 1 }); sc.add(function () { body.style.background = ''; });
-  function step() { if (S.flags.fl_in) return 14; S.m666 = Math.min(13, (S.m666 || 0) + 1); PS.save(); return S.m666; }
+  function step() { if (S.flags.fl_in) return 14; var m = S.m666 || 0; S.m666 = [1, 4, 8, 11, 12, 13].filter(function (x) { return x > m; })[0] || 13; PS.save(); return S.m666; }
   function draw() {
     var my = ++gen; n = step(); body.style.background = BG[n]; body.style.color = FG[n]; box.style.width = WD[n] + 'px'; box.innerHTML = page(n); box.style.visibility = ''; scrollTo(0, 0); PS.status(n > 8 && n < 13 ? '' : T('Done', 'Готово'));
     document.title = n === 13 ? T('HomePage Town: Maple 666', 'HomePage Town: Мейпл, 666') : n > 11 && n < 13 ? ' ' : n > 8 && n < 13 ? '666' : T('HomePage Town: Maple 666', 'HomePage Town: Мейпл, 666'); amb(n);
     var im = $('.pf img', box); if (im && n < 9) PS.load56(im, 700 + n * 160, 12);
     if (ONE[n]) sc.to(function () { if (my === gen) snd(ONE[n][0], { vol: ONE[n][1], dur: ONE[n][2], low: 2600 }); }, 1500);
     if (n >= 6 && n < 9) { var c = $('#h6t'); c.textContent = hm(new Date(), 1); sc.iv(function () { if (my === gen) c.textContent = hm(new Date(), 1); }, 1000); }
-    if (n === 12) twelve(my); else if (n === 13) thirteen(sc, box); else if (n < 12) wait(my, n < 4 ? ri(38, 62) : ri(26, 48));
+    if (n === 12) twelve(my); else if (n === 13) thirteen(sc, box); else if (n < 12) wait(my, ri(16, 26));
   }
   /* страница иногда обновляется сама. вкладка не видна: подождёт */
   function wait(my, s) { sc.to(function () { if (my !== gen) return; if (document.hidden) { wait(my, 8); return; } again(); }, s * 1000); }
   function again() { PS.status(T('Opening page http://homepagetown/maple/666/ ...', 'Открывается страница http://homepagetown/maple/666/ ...')); box.style.visibility = 'hidden'; sc.to(draw, ri(180, 520)); }
   function twelve(my) {
     var m = PS.el('div'); m.className = 'h6m'; box.appendChild(m);
-    function after(v) { sc.to(function () { if (my !== gen) return; m.innerHTML = v === false ? T('Then we will wait.', 'Тогда подождём.') : T('Thank you.&nbsp; Please stay in your seat.', 'Спасибо.&nbsp; Оставайтесь на месте.'); }, 1400); sc.to(function () { m.innerHTML = ''; }, 9000); wait(my, 52); }
+    function after(v) { sc.to(function () { if (my !== gen) return; m.innerHTML = v === false ? T('Then we will wait.', 'Тогда подождём.') : T('Thank you.&nbsp; Please stay in your seat.', 'Спасибо.&nbsp; Оставайтесь на месте.'); }, 1400); sc.to(function () { m.innerHTML = ''; }, 9000); wait(my, 24); }
     sc.to(function () { if (my !== gen) return; if (S.asked && S.asked.suspended) { after(S.asked.suspended !== 'n'); return; } PS.every(sc, { id: 'suspended', title: 'HomePage Town', icon: '', snd: 0, pre: T('Five, and five, and two.\u00a0 Thank you for coming back.', 'Пять, и пять, и два.\u00a0 Спасибо, что возвращаетесь.'), cb: after }); }, 2600);
   }
   draw();

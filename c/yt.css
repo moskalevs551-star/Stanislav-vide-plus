@@ -12,6 +12,12 @@ body.yt{background:#fff;color:#000;font:12px Arial,Helvetica,sans-serif;min-widt
 .yt .gr{color:#666}.yt .y{color:inherit}.yt .t{font:inherit}
 #yt{position:relative;width:875px;margin:0 auto;text-align:left;visibility:hidden;min-height:700px;overflow-wrap:break-word}
 #yt.on{visibility:visible}
+/* полоса братьев сверху: выход на наш сайт */
+body.yt{padding-top:32px}
+.yt #rtb{position:fixed;left:0;top:0;right:0;height:30px;z-index:900;overflow:hidden;background:#0a0a2c url("../img/home/bg.gif");border-bottom:2px solid #ffd000;color:#9ab0e8;font:12px/30px Verdana,Arial,sans-serif;text-align:left;white-space:nowrap}
+.yt #rtb a,.yt #rtb a:visited{display:inline-block;height:30px;padding:0 14px;background:#ffd000;color:#000;text-decoration:none;font-size:13px}.yt #rtb a:hover{background:#c00;color:#fff}
+.yt #rtb span{margin-left:14px}
+@media (max-width:599px){.yt #rtb span{display:none}.yt #rtb a{display:block;text-align:center}}
 /* шапка */
 .yt #mh{width:875px;margin:15px 0 12px}
 .yt #mh .lg{float:left;margin:1px 50px 6px 0;width:132px;height:63px}.yt #mh .lg img{display:block}
